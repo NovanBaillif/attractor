@@ -1,6 +1,6 @@
 {
   "controle": "contrôle du matin",
-  "fait_le": "2026-11-30T14:37:42.967Z",
+  "fait_le": "2026-12-01T21:59:18.064Z",
   "site": "https://attractor-observatory-demo.vercel.app",
   "regenere": [],
   "lignes": [
@@ -20,9 +20,9 @@
       "detail": "les trois réseaux sont en tête, dernier relevé du 2026-11-24 visible"
     },
     {
-      "etat": "ok",
+      "etat": "orange",
       "quoi": "fraîcheur des données",
-      "detail": "toutes les données sont dans leur seuil"
+      "detail": "carte.json : 8 j (seuil 7) · ecosystem-status.json : 8 j (seuil 7)"
     },
     {
       "etat": "ok",
