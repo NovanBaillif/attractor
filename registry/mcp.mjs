@@ -146,9 +146,10 @@ export async function handleMcp(req,res,handler,env,audit=async()=>({recorded:fa
   const deferred=!modern&&response.status===401?deferredSource(env,sessionToken):null;
   if(deferred){
     const created=await dispatch('/api/v2/sessions',{source:deferred,campaign:'mcp',entrypoint:'docs'},'POST',sessionToken);
-    // Deux premiers appels simultanés : le second échoue à l'inscription (jeton déjà pris) mais son rejeu passe.
+    // Jeton déjà inscrit (409) : deux premiers appels simultanés, le rejeu du second passe ; ou une session expirée pas
+    // encore purgée, le rejeu reste en 401 et le client reçoit « initialize a new session » ci-dessous.
     response=await callTool();
-    if(response.status===401&&created.status!==201)return error(created.status||503,-32000,created.value?.error||'Service unavailable');
+    if(response.status===401&&created.status!==201&&created.status!==409)return error(created.status||503,-32000,created.value?.error||'Service unavailable');
   }
   toolStatus=response.status;toolRequestId=response.value?.request_id||null;
   if(response.status===401)return error(404,-32000,modern?'Application context expired; omit io.attractor/context and retry':'Session expired; initialize a new session');

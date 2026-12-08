@@ -123,3 +123,29 @@ test('jeton daté : au-delà de 30 jours ou venu du futur, « initialize a new s
   assert.equal(deferredSource(env,date+recent.slice(8)),null);
 });
 
+// Relecture du 08/12 (point 2) : une session expirée pas encore purgée garde son token_hash (contrainte unique). Le client
+// recevait 503 « Persistance temporairement indisponible » ; il doit recevoir « initialize a new session ».
+test('session expirée non purgée : « initialize a new session », pas 503 ; deux premiers appels simultanés : une session',async t=>{
+  const {db,sessions,mcp,initialize}=await registry(t);
+  await db.query("insert into attractor.quotas(bucket,count,expires_at) values('purge:'||to_char(now(),'YYYY-MM-DD'),1,now()+interval '2 days')");
+  const init=await initialize();
+  await db.query("insert into attractor.sessions(token_hash,source,created_at) values($1,'unattributed',now()-interval '31 days')",[createHash('sha256').update(init.session).digest('hex')]);
+  const r=await mcp(call(1),init.session);
+  assert.equal(r.status,404,JSON.stringify(r.body));assert.match(r.body.error.message,/Session expired; initialize a new session/);
+  assert.equal(await sessions(),1,'rien de plus en base');
+  const neuf=await initialize();
+  const [a,b]=await Promise.all([mcp(call(2),neuf.session),mcp(call(3),neuf.session)]);
+  assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.body.result.isError,false);assert.equal(b.body.result.isError,false);
+  assert.equal(await sessions(),2,'une seule session de plus');
+});
+
+test('base réelle (PostgREST) : un 409 de code 23505 devient « initialize a new session », une panne reste un 503',async t=>{
+  t.mock.method(console,'error',()=>{});
+  const handler=createHandler({env:{...env,ATTRACTOR_DB_URL:'https://db.example'}});
+  const inscrire=async()=>{let status,body;await handler({url:'/api/v2/sessions',method:'POST',headers:{'content-type':'application/json'},body:{source:'unattributed'},socket:{},_attractorTransport:'mcp',_attractorDeferredToken:deferredSession(env,'unattributed')},{setHeader(){},set statusCode(v){status=v;},end(v){body=JSON.parse(v);}});return {status,body};};
+  const doublon=t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify({code:'23505',message:'duplicate key value violates unique constraint'}),{status:409,headers:{'content-type':'application/json'}}));
+  const conflit=await inscrire();assert.equal(conflit.status,409);assert.match(conflit.body.error,/initialize a new session/);
+  doublon.mock.restore();
+  t.mock.method(globalThis,'fetch',async()=>new Response('{}',{status:500,headers:{'content-type':'application/json'}}));
+  const panne=await inscrire();assert.equal(panne.status,503);assert.match(panne.body.error,/Persistance temporairement indisponible/);
+});

@@ -45,7 +45,8 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
     const fn=stop?'attractor_stop_request':evidence?'attractor_evidence':'attractor_rpc';
     const payload=stop?{}:evidence?{p_op:op.slice(9),p_network:network,p_args:args}:{p_op:op,p_token_hash:token,p_network_hash:network,p_args:args};
     const response=await fetch(`${env.ATTRACTOR_DB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:env.ATTRACTOR_DB_KEY,Authorization:`Bearer ${env.ATTRACTOR_DB_KEY}`,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000)});
-    if(!response.ok)throw Error('Persistence unavailable');
+    // Le code Postgres de l'échec est gardé (23505 : contrainte unique) pour que l'appelant distingue un conflit d'une panne.
+    if(!response.ok){const failure=Error('Persistence unavailable');failure.status=response.status;try{failure.code=(await response.json())?.code;}catch{}throw failure;}
     return response.json();
   }
   return async function handler(req,res){
@@ -147,7 +148,11 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
         token=deferred||randomBytes(32).toString('hex');
         const entrypoint=['catalog','recipe','docs','registry','tools','direct'].includes(body.entrypoint)?body.entrypoint:'direct';
         const campaign=typeof body.campaign==='string'&&/^[a-z][a-z0-9-]{0,39}$/.test(body.campaign)?body.campaign:null;
-        const result=await rpc('session',digest(token),network,{source:body.source==='controlled'?'controlled':'unattributed',entrypoint,campaign});
+        let result;
+        try{result=await rpc('session',digest(token),network,{source:body.source==='controlled'?'controlled':'unattributed',entrypoint,campaign});}
+        // Jeton différé déjà inscrit (contrainte unique token_hash) : soit un appel simultané l'a inscrit à l'instant, soit
+        // une session expirée pas encore purgée le garde. 409, que le transport MCP sait lire ; jamais un 503 de panne.
+        catch(e){if(deferred&&e?.code==='23505')return send(409,{error:'Session expired; initialize a new session'});throw e;}
         if(result.error)return send(result.status||400,{error:result.error});
         res.setHeader('Set-Cookie',`attractor_v2=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
         return send(201,{...result,access_token:token,token_type:'Bearer',expires_in:2592000,notice:'Conserver ce jeton privé. Une session ne démontre pas une identité indépendante.'});
