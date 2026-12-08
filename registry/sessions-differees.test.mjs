@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {createHash,createHmac} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {createHandler} from './api.mjs';
 import {deferredSession,deferredSource,deferredToken} from './mcp.mjs';
@@ -154,4 +154,15 @@ test('base réelle (PostgREST) : un 409 de code 23505 devient « initialize a ne
   doublon.mock.restore();
   t.mock.method(globalThis,'fetch',async()=>new Response('{}',{status:500,headers:{'content-type':'application/json'}}));
   const panne=await inscrire();assert.equal(panne.status,503);assert.match(panne.body.error,/Persistance temporairement indisponible/);
+});
+
+// Relecture du 08/12, point 4 : ce que dit le commentaire de deferredToken sur l'ancien format. Un jeton d'avant la date
+// scellée (aléa de 32 hex, même sceau) est reconnu, pas null ; ses 8 premiers hex, lus comme une date, le font expirer.
+test('ancien format (aléa sans date, même sceau) : reconnu, pas null, et expiré',()=>{
+  const ancien=(nonce)=>nonce+createHmac('sha256',env.ATTRACTOR_NETWORK_KEY).update('mcp-deferred-session:unattributed:'+nonce).digest('hex').slice(0,32);
+  const jeton=ancien('00000000'+'ab'.repeat(12));
+  assert.deepEqual(deferredToken(env,jeton),{source:'unattributed',expired:true});
+  assert.equal(deferredSource(env,jeton),null);
+  assert.deepEqual(deferredToken(env,ancien('ffffffff'+'cd'.repeat(12))),{source:'unattributed',expired:true},'date lue dans le futur : expiré aussi');
+  assert.equal(deferredToken({ATTRACTOR_NETWORK_KEY:'autre-cle'},jeton),null,'autre clé : null');
 });

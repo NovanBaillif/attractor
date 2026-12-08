@@ -40,7 +40,9 @@ export const catalogHash=tools=>createHash('sha256').update(canonical(tools)).di
 export const deferredLifetimeMs=30*86400000;
 const deferredSeal=(env,source,nonce)=>createHmac('sha256',env.ATTRACTOR_NETWORK_KEY).update('mcp-deferred-session:'+source+':'+nonce).digest('hex').slice(0,32);
 export function deferredSession(env,source,issuedAt=Date.now()){const nonce=Math.floor(issuedAt/1000).toString(16).padStart(8,'0').slice(-8)+randomBytes(12).toString('hex');return nonce+deferredSeal(env,source==='controlled'?'controlled':'unattributed',nonce);}
-// Lit un jeton scellé : {source, expired} s'il porte notre sceau, sinon null (jeton inventé, autre clé, ancien format).
+// Lit un jeton scellé : {source, expired} s'il porte notre sceau, sinon null (jeton inventé ou scellé avec une autre
+// clé). Un jeton de l'ancien format (32 hex d'aléa sans date, d'avant la relecture du 08/12) porte bien notre sceau : il
+// n'est pas null. Ses 8 premiers hex, lus comme une date, la placent presque toujours hors de la fenêtre : expiré.
 export function deferredToken(env,token,now=Date.now()){
   if(!env?.ATTRACTOR_NETWORK_KEY||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return null;
   const nonce=token.slice(0,32),seal=Buffer.from(token.slice(32));

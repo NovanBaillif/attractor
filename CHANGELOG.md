@@ -65,6 +65,13 @@ les empreintes (`registry/deploy.mjs`).
 
 **Plafond des sessions porté à 20 000 jusqu'au 8 janvier 2027 à 0 h UTC, puis revenu tout seul à 10 000**, écrit une seule fois dans la fonction de la base, que le site et le contrôle du matin lisent ; rien n'est effacé (fonction à remplacer en base par `node registry/quota-db.mjs apply`).
 
+- *Point de santé léger.* Il ne lance plus l'opération de l'opérateur (gros calculs sous le verrou général) : un seul
+  comptage des sessions, avant le verrou, hors quota, sans rien écrire. Même migration que le plafond.
+- *La création d'un déploiement n'est jamais réessayée* après un délai dépassé, une erreur réseau ou une réponse 5xx :
+  arrêt, avec le conseil de vérifier la liste des déploiements. L'envoi des fichiers garde ses trois essais.
+- *Passage HTTP par `Bearer` inchangé :* un jeton différé y reste accepté jusqu'au jour 59 (session créée au plus tard
+  au jour 29, puis 30 jours de vie en base). Choix assumé, rien ne change ici.
+
 Tests : `registry/sessions-differees.test.mjs`, `registry/deploy-reseau.test.mjs`,
 `registry/capacite-publique.test.mjs`, `registry/sessions-capacite.test.mjs`.
 
