@@ -7,6 +7,11 @@
 // d'appels et ne déclenche pas la purge. Seuls deux champs de la réponse sont gardés (liste blanche) : `sessions` et
 // `mode`. Rien d'autre n'est lu, écrit ni affiché.
 //
+// Sans la clé (contrôle du matin dans le cloud : décision du 08/12, la clé opérateur ne va pas dans GitHub), le
+// contrôle lit le point de santé public (GET /api/v2/health) et n'en garde que `capacite_sessions` (« ok »,
+// « chargée » dès 80 %, « pleine ») et `mode`. Ce champ ne donne aucun compteur exact, n'ouvre aucune session et ne
+// passe dans aucun quota (registry/capacite-publique.test.mjs).
+//
 //   node registry/sessions-capacite.mjs     → une ligne d'état, code 1 si rouge
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -29,8 +34,27 @@ export function cleOperateur(racine = '.') {
   try { return JSON.parse(readFileSync(chemin, 'utf8')).admin || null; } catch { return null; }
 }
 
+const ETATS_PUBLICS = {
+  'ok': {etat: 'ok', detail: 'moins de 80 % du plafond (point de santé public)'},
+  'chargée': {etat: 'orange', detail: `80 % du plafond de ${PLAFOND} atteint (point de santé public) : chercher qui en ouvre`},
+  'pleine': {etat: 'rouge', detail: 'plafond atteint (point de santé public) : le registre refuse toute nouvelle session'},
+};
+
+// Sans clé : seul l'état public de capacité, jamais un compteur.
+export async function lireCapacitePublique({site, fetchImpl = fetch}) {
+  let r;
+  try { r = await fetchImpl(site + '/api/v2/health', {signal: AbortSignal.timeout(30000)}); }
+  catch (e) { return {etat: 'orange', detail: 'point de santé injoignable : ' + String(e?.message ?? e).slice(0, 60)}; }
+  if (!r.ok) return {etat: 'orange', detail: `point de santé refusé (HTTP ${r.status})`};
+  let corps;
+  try { corps = await r.json(); } catch { return {etat: 'orange', detail: 'point de santé illisible'}; }
+  const mode = typeof corps?.mode === 'string' ? corps.mode : null;
+  const connu = ETATS_PUBLICS[corps?.capacite_sessions];
+  return {...(connu ?? {etat: 'orange', detail: 'capacité des sessions absente du point de santé public'}), mode};
+}
+
 export async function lireSessions({site, cle, fetchImpl = fetch}) {
-  if (!cle) return {etat: 'orange', detail: 'clé opérateur absente sur cette machine : compte des sessions non lu'};
+  if (!cle) return lireCapacitePublique({site, fetchImpl});
   let r;
   try { r = await fetchImpl(site + '/api/v2/admin', {headers: {'X-Attractor-Operator': cle}, signal: AbortSignal.timeout(30000)}); }
   catch (e) { return {etat: 'orange', detail: 'lecture opérateur injoignable : ' + String(e?.message ?? e).slice(0, 60)}; }

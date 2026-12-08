@@ -31,7 +31,40 @@ test('lecture opérateur simulée : le faux chiffre donne la bonne couleur, seul
 });
 
 test('sans clé, refusé ou injoignable : orange, jamais vert', async () => {
-  assert.equal((await lireSessions({site: 'https://site.example', cle: null, fetchImpl: () => { throw Error('ne doit pas appeler'); }})).etat, 'orange');
   assert.equal((await lireSessions({site: 'https://site.example', cle: 'cle-de-test', fetchImpl: faux({error: 'Accès opérateur requis.'}, 401)})).etat, 'orange');
   assert.equal((await lireSessions({site: 'https://site.example', cle: 'cle-de-test', fetchImpl: async () => { throw Error('réseau coupé'); }})).etat, 'orange');
+});
+
+// Relecture du 08/12, point 5 : sans clé (contrôle du matin dans le cloud), le champ public du point de santé.
+const sante = (corps, status = 200, vus = []) => async (url, options) => {
+  vus.push({url, options});
+  return {ok: status < 400, status, json: async () => corps};
+};
+
+test('sans clé : le champ public donne vert, orange puis rouge, sans clé envoyée ni compteur', async () => {
+  const vus = [];
+  const lire = corps => lireSessions({site: 'https://site.example', cle: null, fetchImpl: sante(corps, 200, vus)});
+  const ok = await lire({mode: 'NORMAL', persistence: true, protocol: '0.2', capacite_sessions: 'ok'});
+  assert.equal(ok.etat, 'ok'); assert.equal(ok.mode, 'NORMAL'); assert.match(ok.detail, /point de santé public/);
+  assert.equal((await lire({mode: 'NORMAL', capacite_sessions: 'chargée'})).etat, 'orange');
+  const plein = await lire({mode: 'NORMAL', capacite_sessions: 'pleine'});
+  assert.equal(plein.etat, 'rouge'); assert.match(plein.detail, /refuse toute nouvelle session/);
+  assert.ok(vus.every(v => v.url === 'https://site.example/api/v2/health'), 'seul le point de santé public est lu');
+  assert.ok(vus.every(v => !JSON.stringify(v.options.headers ?? {}).toLowerCase().includes('operator')), 'aucune clé envoyée');
+  assert.ok(vus.every(v => v.options.signal instanceof AbortSignal));
+});
+
+test('sans clé : champ absent, inconnu, réponse refusée ou réseau coupé : orange, jamais vert', async () => {
+  const lire = (fetchImpl) => lireSessions({site: 'https://site.example', cle: null, fetchImpl});
+  assert.equal((await lire(sante({mode: 'NORMAL', persistence: true, protocol: '0.2'}))).etat, 'orange');
+  assert.equal((await lire(sante({mode: 'NORMAL', capacite_sessions: 'presque'}))).etat, 'orange');
+  assert.equal((await lire(sante({error: 'panne'}, 503))).etat, 'orange');
+  assert.equal((await lire(async () => { throw Error('réseau coupé'); })).etat, 'orange');
+});
+
+test('avec la clé : la lecture opérateur reste prioritaire, le point de santé n est pas lu', async () => {
+  const vus = [];
+  const l = await lireSessions({site: 'https://site.example', cle: 'cle-de-test', fetchImpl: async (url, options) => { vus.push(url); return faux({sessions: 9100, mode: 'NORMAL'})(url, options); }});
+  assert.equal(l.etat, 'orange'); assert.equal(l.sessions, 9100);
+  assert.deepEqual(vus, ['https://site.example/api/v2/admin']);
 });

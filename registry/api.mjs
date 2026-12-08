@@ -32,11 +32,27 @@ const networkOf=(req,env,key=env.ATTRACTOR_NETWORK_KEY)=>{
   const ip=env.VERCEL?(req.headers['x-vercel-forwarded-for']||'unknown'):(req.socket?.remoteAddress||'local');
   return createHmac('sha256',key).update(new Date().toISOString().slice(0,10)+':'+networkPart(ip)).digest('hex');
 };
-export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadConfig,actuOptions,chaineOptions}={}){
+// Capacité des sessions, publique sans clé (relecture du 08/12/2026, point 5) : un seul état, jamais le compteur.
+// « chargée » dès 80 % du plafond de 10 000 sessions (schema.sql, opération 'session'), « pleine » au plafond.
+export const PLAFOND_SESSIONS=10000;
+export function etatCapacite(n){
+  if(typeof n!=='number'||!Number.isFinite(n))return null;
+  return n>=PLAFOND_SESSIONS?'pleine':n>=PLAFOND_SESSIONS*0.8?'chargée':'ok';
+}
+export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadConfig,actuOptions,chaineOptions,capaciteCacheMs=300000}={}){
   const thread=threadAccess(env,threadRpc,threadConfig);
   const actu=actuAccess(actuOptions);
   // La chaîne lit le fil public entier pour suivre une filiation ; elle n’écrit rien.
   const chaine=chaineAccess({lireTout:thread.lireTout,...(chaineOptions??{})});
+  // Le compte vient de l'opération 'admin', qui s'arrête dans schema.sql avant la purge et les quotas : elle n'ouvre
+  // aucune session et ne compte dans aucun quota. Seul l'état en sort ; lu au plus une fois par période (5 min), les
+  // appels simultanés partagent la même lecture. Lecture impossible : le champ manque, la santé répond quand même.
+  let capacite={etat:null,jusqua:0,enCours:null};
+  async function capaciteSessions(){
+    if(Date.now()<capacite.jusqua)return capacite.etat;
+    capacite.enCours??=rpc('admin','','',{}).then(r=>etatCapacite(r?.sessions==null?NaN:Number(r.sessions)),()=>null).then(etat=>{capacite={etat,jusqua:Date.now()+capaciteCacheMs,enCours:null};return etat;});
+    return capacite.enCours;
+  }
   async function rpc(op,token,network,args={}){
     if(customRpc)return customRpc(op,token,network,args);
     // La demande d'arrêt publique a sa propre fonction, atomique (registry/stop-request.sql, 19/09).
@@ -98,7 +114,12 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
         send(status,result);return result;
       };
       if(path==='/api/v2/mcp-gate'&&req.method==='GET')return invoke('mcp_gate');
-      if(path==='/api/v2/health'&&req.method==='GET')return invoke('health');
+      if(path==='/api/v2/health'&&req.method==='GET'){
+        const result=await rpc('health',digest(token),network,{});
+        if(result.error)return send(result.status||400,{error:result.error});
+        const etat=await capaciteSessions();
+        return send(200,etat?{...result,capacite_sessions:etat}:result);
+      }
       if(path==='/api/v2/stop-request'&&req.method==='POST'){
         // Public stop request (docs/decisions/0005): anyone, human or AI, can pause NEW contributions at once.
         // It only ever moves NORMAL to CONTRIBUTIONS_PAUSED; it never lifts or lowers a stricter mode.
