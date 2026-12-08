@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {appelVercel} from './deploy-reseau.mjs';
+import {appelVercel,appelPour,creerDeploiement} from './deploy-reseau.mjs';
 
 const URL_ESSAI = 'https://api.vercel.com/v2/files?teamId=essai';
 const reponse = status => ({ok: status < 400, status});
@@ -47,9 +47,46 @@ test('réponse passagère (503, 429) réessayée ; refus net (403) rendu tout de
   assert.equal(refus.status, 403); assert.equal(n, 1);
 });
 
-test('deploy.mjs passe tous ses appels par appelVercel et garde le verrou de production intact', () => {
+test('deploy.mjs passe tous ses appels par appelVercel ou appelPour et garde le verrou de production intact', () => {
   const source = readFileSync(new URL('./deploy.mjs', import.meta.url), 'utf8');
   assert.equal((source.match(/\bfetch\(/g) || []).length, 0, 'aucun fetch direct');
-  assert.ok((source.match(/appelVercel\(/g) || []).length >= 2);
+  assert.ok((source.match(/appelVercel\(/g) || []).length >= 1, 'envoi des fichiers');
+  assert.equal((source.match(/appelPour\(method,path\)\(/g) || []).length, 1, 'les appels de vercel() passent par appelPour');
   assert.ok(source.includes("target:process.env.ATTRACTOR_DEPLOY_PRODUCTION==='yes'?'production':undefined"));
+});
+
+// Relecture du 08/12, point 2 : créer un déploiement n'est jamais réessayé (Vercel l'a peut-être déjà créé).
+test('création du déploiement : délai dépassé, erreur réseau ou 5xx, un seul essai et un message qui renvoie à la liste', async () => {
+  const URL_CREATION = 'https://api.vercel.com/v13/deployments?teamId=essai';
+  const creer = appelPour('POST', '/v13/deployments?teamId=essai');
+  assert.equal(creer, creerDeploiement);
+  for (const panne of [
+    async () => { throw new DOMException('délai', 'TimeoutError'); },
+    async () => { throw TypeError('fetch failed'); },
+    async () => reponse(502),
+    async () => reponse(500),
+  ]) {
+    let n = 0;
+    await assert.rejects(creer(URL_CREATION, {method: 'POST', headers: {Authorization: 'Bearer secret-de-test'}}, {fetchImpl: async (...a) => { n++; return panne(...a); }}),
+      e => /pas de nouvel essai/.test(e.message) && /vérifier la liste des déploiements/.test(e.message) && !e.message.includes('secret-de-test'));
+    assert.equal(n, 1, 'un seul essai');
+  }
+  // Délai réel : le fetch pendu est coupé, toujours sans second essai.
+  let n = 0;
+  const pendu = (url, options) => { n++; return new Promise((_, refuse) => options.signal.addEventListener('abort', () => refuse(options.signal.reason))); };
+  await assert.rejects(creer(URL_CREATION, {method: 'POST'}, {delai: 20, fetchImpl: pendu}), /délai de 0.02 s dépassé, pas de nouvel essai/);
+  assert.equal(n, 1);
+  // Réponse nette (200 ou 400) : rendue telle quelle à l'appelant.
+  assert.equal((await creer(URL_CREATION, {}, {fetchImpl: async () => reponse(200)})).status, 200);
+  assert.equal((await creer(URL_CREATION, {}, {fetchImpl: async () => reponse(400)})).status, 400);
+});
+
+test('les autres appels gardent leurs essais répétés : lecture d un déploiement, envoi des fichiers', async () => {
+  for (const [method, path] of [['GET', '/v13/deployments/dpl_essai?teamId=essai'], ['POST', '/v2/files?teamId=essai'], ['POST', '/v10/projects/p/env?teamId=essai']]) {
+    const appel = appelPour(method, path);
+    assert.equal(appel, appelVercel, method + ' ' + path);
+    let n = 0;
+    const r = await appel('https://api.vercel.com' + path, {method}, {...sansPause, fetchImpl: async () => { n++; if (n < 3) throw TypeError('fetch failed'); return reponse(200); }});
+    assert.equal(r.status, 200); assert.equal(n, 3, 'trois essais');
+  }
 });

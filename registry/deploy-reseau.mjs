@@ -26,3 +26,22 @@ export async function appelVercel(url, options = {}, {
     await pause(attente(i));
   }
 }
+
+// Relecture du 08/12, point 2 : la création du déploiement (POST /v13/deployments) n'est JAMAIS réessayée après un
+// délai dépassé, une erreur réseau ou une réponse 5xx : Vercel a peut-être déjà créé le déploiement, et un second
+// essai en ferait deux. Un seul essai ; dans ces trois cas, arrêt avec un message qui dit d'aller voir la liste.
+export const VERIFIER_LA_LISTE = 'Vercel a peut-être déjà créé le déploiement : vérifier la liste des déploiements du projet avant de relancer.';
+export async function creerDeploiement(url, options = {}, {delai = 60000, fetchImpl = fetch} = {}) {
+  let reponse;
+  try {
+    reponse = await fetchImpl(url, {...options, signal: AbortSignal.timeout(delai)});
+  } catch (e) {
+    const cause = e?.name === 'TimeoutError' ? `délai de ${delai / 1000} s dépassé` : 'erreur réseau';
+    throw Error(`création du déploiement : ${cause}, pas de nouvel essai. ${VERIFIER_LA_LISTE}`);
+  }
+  if (reponse.status >= 500) throw Error(`création du déploiement : réponse ${reponse.status}, pas de nouvel essai. ${VERIFIER_LA_LISTE}`);
+  return reponse;
+}
+
+// Le bon appel selon la requête : création du déploiement, un seul essai ; tout le reste, essais répétés.
+export const appelPour = (method, path) => method === 'POST' && path.startsWith('/v13/deployments') ? creerDeploiement : appelVercel;

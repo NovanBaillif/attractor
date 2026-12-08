@@ -1,11 +1,12 @@
 // Allowlist-only deployment. Credentials stay in ignored .vercel/ files and Vercel encrypted env.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {randomBytes,createHash} from 'node:crypto';
-import {appelVercel} from './deploy-reseau.mjs';
+import {appelVercel,appelPour} from './deploy-reseau.mjs';
 const config=JSON.parse(readFileSync('.vercel/demo-deployment.json','utf8'));
 const auth=JSON.parse(readFileSync(`${process.env.APPDATA}/com.vercel.cli/Data/auth.json`,'utf8'));
 // Délai limite et trois essais pour chaque appel (registry/deploy-reseau.mjs, relecture du 08/12).
-async function vercel(path,method='GET',body){const r=await appelVercel('https://api.vercel.com'+path,{method,headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined},{delai:120000});const data=await r.json();if(!r.ok)throw Error(`${r.status} ${data.error?.message || 'Vercel request failed'}`);return data;}
+// La création du déploiement n'est jamais réessayée (deploy-reseau.mjs, appelPour) : un seul essai.
+async function vercel(path,method='GET',body){const r=await appelPour(method,path)('https://api.vercel.com'+path,{method,headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined},{delai:120000});const data=await r.json();if(!r.ok)throw Error(`${r.status} ${data.error?.message || 'Vercel request failed'}`);return data;}
 const command=process.argv[2];
 if(command==='configure'){
   const db=JSON.parse(readFileSync('.vercel/registry-database.json','utf8'));
