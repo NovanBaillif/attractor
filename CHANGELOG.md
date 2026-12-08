@@ -26,6 +26,10 @@ atteinte »), rien n'a été écrit.
 
 **Données rafraîchies** : carte, mesures, état des réseaux.
 
+**L'envoi vers Vercel passait la limite de 10 Mo.** Les 277 fichiers du site partaient encodés dans une seule
+requête (10,5 Mo). Chaque fichier est maintenant envoyé à part, sous son empreinte ; le déploiement ne cite que
+les empreintes (`registry/deploy.mjs`).
+
 ## 1.1.15 — 24 novembre 2026 · Claude
 
 Préparée le 24/11, pas encore en production (aperçu seulement, en attente de l'accord de l'opérateur).
