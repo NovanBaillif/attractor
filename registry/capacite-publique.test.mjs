@@ -8,10 +8,15 @@ import http from 'node:http';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {createHandler,etatCapacite} from './api.mjs';
+import {plafondEnVigueur} from './plafond-sessions.mjs';
 
 const env={ATTRACTOR_DB_URL:'test',ATTRACTOR_DB_KEY:'test',ATTRACTOR_NETWORK_KEY:'test-network-key',ATTRACTOR_ADMIN_KEY:'test-admin',ATTRACTOR_ORIGIN:'https://attractor.example'};
 
-async function registre(t,options={}){
+// Le plafond est écrit dans la fonction de la base seulement (schema.sql) : 20 000 jusqu'au 08/01/2027 00:00 UTC,
+// puis 10 000. PGlite lit l'heure de Node : on la fixe de chaque côté de la date.
+const AVANT='2027-01-07T23:59:59Z',APRES='2027-01-08T00:00:00Z';
+async function registre(t,options={},heure=null){
+  if(heure)t.mock.timers.enable({apis:['Date'],now:new Date(heure).getTime()});
   t.mock.method(console,'log',()=>{});
   const db=new PGlite();await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
   await db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
@@ -23,25 +28,54 @@ async function registre(t,options={}){
   const sante=async()=>{const r=await fetch(base+'/api/v2/health');return {status:r.status,body:await r.json()};};
   const compte=async table=>Number((await db.query(`select count(*)::int as n from attractor.${table}`)).rows[0].n);
   const remplir=n=>db.query("insert into attractor.sessions(token_hash,source) select 'rempli-'||gen_random_uuid(),'unattributed' from generate_series(1,$1::int) g",[n]);
-  return {db,sante,compte,remplir};
+  const ouvrir=async()=>(await db.query("select public.attractor_rpc('session',$1,'reseau-test','{}'::jsonb) as r",['jeton-'+Math.random()])).rows[0].r;
+  const admin=async()=>(await db.query("select public.attractor_rpc('admin','','','{}'::jsonb) as r")).rows[0].r;
+  return {db,sante,compte,remplir,ouvrir,admin};
 }
 
-test('seuils : ok sous 8 000, chargée de 8 000 à 9 999, pleine à 10 000 ; illisible : pas de champ',()=>{
-  assert.equal(etatCapacite(0),'ok');assert.equal(etatCapacite(7999),'ok');
-  assert.equal(etatCapacite(8000),'chargée');assert.equal(etatCapacite(9999),'chargée');
-  assert.equal(etatCapacite(10000),'pleine');assert.equal(etatCapacite(12000),'pleine');
-  assert.equal(etatCapacite(NaN),null);assert.equal(etatCapacite(undefined),null);
+test('seuils : « chargée » à 80 % du plafond en vigueur, « pleine » au plafond ; illisible : pas de champ',()=>{
+  assert.equal(etatCapacite(15999,20000),'ok');assert.equal(etatCapacite(16000,20000),'chargée');
+  assert.equal(etatCapacite(19999,20000),'chargée');assert.equal(etatCapacite(20000,20000),'pleine');
+  assert.equal(etatCapacite(7999,10000),'ok');assert.equal(etatCapacite(8000,10000),'chargée');
+  assert.equal(etatCapacite(9999,10000),'chargée');assert.equal(etatCapacite(10000,10000),'pleine');
+  assert.equal(etatCapacite(NaN,10000),null);assert.equal(etatCapacite(undefined,10000),null);assert.equal(etatCapacite(5,null),null);
+  // Base d'avant la migration : pas de plafond dans la réponse, c'est celui, fixe, de l'ancienne fonction.
+  assert.equal(plafondEnVigueur({sessions:3}),10000);assert.equal(plafondEnVigueur({plafond_sessions:20000}),20000);
+  assert.equal(plafondEnVigueur({plafond_sessions:'n'}),null);
 });
 
-test('le point de santé donne ok, chargée puis pleine, et rien d’autre de nouveau',async t=>{
-  const {sante,remplir}=await registre(t);
-  const vide=await sante();
-  assert.equal(vide.status,200);assert.equal(vide.body.capacite_sessions,'ok');
-  assert.deepEqual(Object.keys(vide.body).sort(),['capacite_sessions','mode','persistence','protocol']);
-  await remplir(8000);assert.equal((await sante()).body.capacite_sessions,'chargée');
-  await remplir(2000);
+test('avant le 08/01/2027 : 19 999 sessions, une de plus passe ; 20 000, la suivante donne 503',async t=>{
+  const {sante,remplir,ouvrir,admin,compte}=await registre(t,{},AVANT);
+  assert.equal((await admin()).plafond_sessions,20000);
+  await remplir(15999);assert.equal((await sante()).body.capacite_sessions,'ok');
+  await remplir(1);assert.equal((await sante()).body.capacite_sessions,'chargée');
+  await remplir(3999);assert.equal(await compte('sessions'),19999);
+  const passe=await ouvrir();assert.equal(passe.error,undefined,JSON.stringify(passe));assert.ok(passe.session_id);
+  assert.equal(await compte('sessions'),20000);
+  const refus=await ouvrir();assert.equal(refus.status,503);assert.match(refus.error,/Capacité de sessions atteinte/);
+  assert.equal(await compte('sessions'),20000);
   const plein=await sante();assert.equal(plein.body.capacite_sessions,'pleine');
-  assert.equal(JSON.stringify(plein.body).includes('10000'),false,'aucun compteur exact');
+  assert.deepEqual(Object.keys(plein.body).sort(),['capacite_sessions','mode','persistence','protocol']);
+  assert.equal(JSON.stringify(plein.body).includes('20000'),false,'aucun compteur exact');
+});
+
+test('dès le 08/01/2027 00:00 UTC, sans nouveau déploiement : 9 999 passe, 10 000 donne 503',async t=>{
+  const {sante,remplir,ouvrir,admin,compte}=await registre(t,{},APRES);
+  assert.equal((await admin()).plafond_sessions,10000);
+  await remplir(7999);assert.equal((await sante()).body.capacite_sessions,'ok');
+  await remplir(1);assert.equal((await sante()).body.capacite_sessions,'chargée');
+  await remplir(1999);assert.ok((await ouvrir()).session_id,'9 999 : une de plus passe');
+  const refus=await ouvrir();assert.equal(refus.status,503);assert.match(refus.error,/Capacité de sessions atteinte/);
+  assert.equal(await compte('sessions'),10000);assert.equal((await sante()).body.capacite_sessions,'pleine');
+});
+
+test('la même base passe d’un plafond à l’autre à l’heure dite, sans rien changer',async t=>{
+  const {sante,remplir,ouvrir,admin}=await registre(t,{},AVANT);
+  await remplir(12000);
+  assert.equal((await sante()).body.capacite_sessions,'ok');assert.ok((await ouvrir()).session_id);
+  t.mock.timers.setTime(new Date(APRES).getTime());
+  assert.equal((await admin()).plafond_sessions,10000);
+  assert.equal((await sante()).body.capacite_sessions,'pleine');assert.equal((await ouvrir()).status,503);
 });
 
 test('le champ n’ouvre aucune session et ne passe dans aucun quota, même quota du site épuisé ou arrêt complet',async t=>{
@@ -61,6 +95,7 @@ test('lecture mise en cache : au plus une lecture du compte par période, même 
   const handler=createHandler({env,rpc});
   const appel=async()=>{let status,body;await handler({url:'/api/v2/health',method:'GET',headers:{},socket:{}},{setHeader(){},set statusCode(v){status=v;},end(v){body=JSON.parse(v);}});return {status,body};};
   const rafale=await Promise.all(Array.from({length:20},appel));
+  // Pas de plafond dans la réponse (base d'avant la migration) : celui de l'ancienne fonction, 10 000.
   assert.ok(rafale.every(r=>r.status===200&&r.body.capacite_sessions==='chargée'));
   assert.ok(rafale.every(r=>!JSON.stringify(r.body).includes('privé')));
   assert.equal(lectures,1);

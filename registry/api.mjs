@@ -13,6 +13,7 @@ import {threadAccess} from './thread-api.mjs';
 import {actuAccess} from './actu-page.mjs';
 import {chaineAccess} from './chaine-page.mjs';
 import {scoreReplay} from './replay-e15.mjs';
+import {etatCapacite,plafondEnVigueur} from './plafond-sessions.mjs';
 const digest=v=>createHash('sha256').update(v).digest('hex');
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function equalSecret(a,b){const aa=Buffer.from(digest(a)),bb=Buffer.from(digest(b));return timingSafeEqual(aa,bb);}
@@ -33,12 +34,9 @@ const networkOf=(req,env,key=env.ATTRACTOR_NETWORK_KEY)=>{
   return createHmac('sha256',key).update(new Date().toISOString().slice(0,10)+':'+networkPart(ip)).digest('hex');
 };
 // Capacité des sessions, publique sans clé (relecture du 08/12/2026, point 5) : un seul état, jamais le compteur.
-// « chargée » dès 80 % du plafond de 10 000 sessions (schema.sql, opération 'session'), « pleine » au plafond.
-export const PLAFOND_SESSIONS=10000;
-export function etatCapacite(n){
-  if(typeof n!=='number'||!Number.isFinite(n))return null;
-  return n>=PLAFOND_SESSIONS?'pleine':n>=PLAFOND_SESSIONS*0.8?'chargée':'ok';
-}
+// « chargée » dès 80 % du plafond EN VIGUEUR, « pleine » au plafond. Le plafond vient de la base, avec le compte
+// (schema.sql, opération 'admin') : il n'est écrit qu'à cet endroit (registry/plafond-sessions.mjs).
+export {etatCapacite};
 export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadConfig,actuOptions,chaineOptions,capaciteCacheMs=300000}={}){
   const thread=threadAccess(env,threadRpc,threadConfig);
   const actu=actuAccess(actuOptions);
@@ -50,7 +48,7 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
   let capacite={etat:null,jusqua:0,enCours:null};
   async function capaciteSessions(){
     if(Date.now()<capacite.jusqua)return capacite.etat;
-    capacite.enCours??=rpc('admin','','',{}).then(r=>etatCapacite(r?.sessions==null?NaN:Number(r.sessions)),()=>null).then(etat=>{capacite={etat,jusqua:Date.now()+capaciteCacheMs,enCours:null};return etat;});
+    capacite.enCours??=rpc('admin','','',{}).then(r=>etatCapacite(r?.sessions==null?NaN:Number(r.sessions),plafondEnVigueur(r)),()=>null).then(etat=>{capacite={etat,jusqua:Date.now()+capaciteCacheMs,enCours:null};return etat;});
     return capacite.enCours;
   }
   async function rpc(op,token,network,args={}){

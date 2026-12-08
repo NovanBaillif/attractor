@@ -42,6 +42,9 @@ grant usage,select on all sequences in schema attractor to service_role;
 create function public.attractor_rpc(p_op text,p_token_hash text,p_network_hash text,p_args jsonb default '{}') returns jsonb
 language plpgsql security invoker set search_path='' as $$
 declare sid uuid; a attractor.artifacts; parent attractor.artifacts; exp attractor.exposures; st attractor.shared_states; state_parent attractor.shared_states; state_receipt attractor.state_reads; n integer; current_mode text; out jsonb; q text; day text:=to_char(now(),'YYYY-MM-DD'); minute text:=to_char(now(),'YYYY-MM-DD-HH24-MI');
+  -- Plafond des sessions vivantes, écrit ici seulement (08/12/2026) : 20 000 jusqu'au 08/01/2027 00:00 UTC, puis 10 000
+  -- sans nouveau déploiement. L'opération 'admin' le donne au site et à l'alarme (registry/plafond-sessions.mjs).
+  plafond_sessions integer:=case when now()<timestamptz '2027-01-08 00:00:00+00' then 20000 else 10000 end;
 begin
   -- One bounded transactional gate gives atomic quotas, lineage and caps.
   select mode into current_mode from attractor.settings where id=true for update;
@@ -104,7 +107,7 @@ begin
   end if;
   if p_op='admin' then
     return jsonb_build_object('mode',current_mode,
-      'sessions',(select count(*) from attractor.sessions),'artifacts',(select count(*) from attractor.artifacts),
+      'sessions',(select count(*) from attractor.sessions),'plafond_sessions',plafond_sessions,'artifacts',(select count(*) from attractor.artifacts),
       'exposures',(select count(*) from attractor.exposures),
       'honey',(select jsonb_build_object('attempts',count(*) filter(where e.action='AGENT_TOOL_CALL_ATTEMPT'),'controlled_success',count(*) filter(where e.action='AGENT_TOOL_CALL_SUCCESS' and s.source='controlled'),'unattributed_success',count(*) filter(where e.action='AGENT_TOOL_CALL_SUCCESS' and s.source='unattributed'),'unknown_source_success',count(*) filter(where e.action='AGENT_TOOL_CALL_SUCCESS' and s.source is null),'errors',count(*) filter(where e.action='AGENT_TOOL_CALL_ERROR')) from attractor.events e left join attractor.sessions s on s.id=e.session_id),
       'cross_session_revisions',(select count(*) from attractor.artifacts c join attractor.artifacts p on p.id=c.parent_id where c.session_id<>p.session_id),
@@ -152,7 +155,7 @@ begin
     return jsonb_build_object('recorded',true);
   end if;
   if p_op='session' then
-    if (select count(*) from attractor.sessions)>=10000 then return jsonb_build_object('error','Capacité de sessions atteinte.','status',503); end if;
+    if (select count(*) from attractor.sessions)>=plafond_sessions then return jsonb_build_object('error','Capacité de sessions atteinte.','status',503); end if;
     insert into attractor.sessions(token_hash,source) values(p_token_hash,case when p_args->>'source'='controlled' then 'controlled' else 'unattributed' end) returning id into sid;
     insert into attractor.events(session_id,action,detail) values(sid,'SESSION',jsonb_build_object('entrypoint',p_args->>'entrypoint','campaign',p_args->>'campaign','attribution','declared_not_verified'));
     return jsonb_build_object('session_id',sid,'source',case when p_args->>'source'='controlled' then 'controlled' else 'unattributed' end);

@@ -69,14 +69,15 @@ test('la source « controlled » passe de l’initialize à la session ; un jeto
 
 test('plafond atteint : les sondes passent toujours, seul l’appel d’outil est refusé',async t=>{
   const {db,sessions,mcp,initialize}=await registry(t);
-  await db.query("insert into attractor.sessions(token_hash,source) select 'plein-'||g,'unattributed' from generate_series(1,10000) g");
-  assert.equal(await sessions(),10000);
+  // 20 000 : le plafond le plus haut (schema.sql, jusqu'au 08/01/2027) ; plein aussi après cette date.
+  await db.query("insert into attractor.sessions(token_hash,source) select 'plein-'||g,'unattributed' from generate_series(1,20000) g");
+  assert.equal(await sessions(),20000);
   const init=await initialize();
   assert.equal(init.status,200,'initialize ne dépend plus de la place en base');
   assert.equal((await mcp({jsonrpc:'2.0',id:2,method:'tools/list'},init.session)).status,200);
   const call=await mcp({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'fingerprint_json',arguments:{value:1}}},init.session);
   assert.equal(call.status,503);assert.match(call.body.error.message,/Capacité de sessions atteinte/);
-  assert.equal(await sessions(),10000);
+  assert.equal(await sessions(),20000);
 });
 
 test('arrêt complet : l’initialize est refusé comme avant',async t=>{

@@ -4,8 +4,9 @@
 // 10 000 sessions vivantes, registry/schema.sql). Le contrôle du matin n'a rien vu, parce qu'il ne teste jamais
 // l'ouverture d'une session : même angle mort que le 25/09 (quota du jour épuisé, contrôle au vert). Ce contrôle lit
 // le compte par la lecture opérateur existante (GET /api/v2/admin), qui ne crée rien, ne passe pas par les limites
-// d'appels et ne déclenche pas la purge. Seuls deux champs de la réponse sont gardés (liste blanche) : `sessions` et
-// `mode`. Rien d'autre n'est lu, écrit ni affiché.
+// d'appels et ne déclenche pas la purge. Seuls trois champs de la réponse sont gardés (liste blanche) : `sessions`,
+// `plafond_sessions` (le plafond en vigueur, écrit dans la base seulement : registry/plafond-sessions.mjs) et `mode`.
+// Rien d'autre n'est lu, écrit ni affiché. Orange dès 80 % du plafond en vigueur, rouge au plafond.
 //
 // Sans la clé (contrôle du matin dans le cloud : décision du 08/12, la clé opérateur ne va pas dans GitHub), le
 // contrôle lit le point de santé public (GET /api/v2/health) et n'en garde que `capacite_sessions` (« ok »,
@@ -15,14 +16,17 @@
 //   node registry/sessions-capacite.mjs     → une ligne d'état, code 1 si rouge
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {etatCapacite, plafondEnVigueur} from './plafond-sessions.mjs';
 
-export const PLAFOND = 10000, ALERTE = 8000;
+const COULEUR = {'ok': 'ok', 'chargée': 'orange', 'pleine': 'rouge'};
 
-export function etatSessions(n) {
+// n : sessions vivantes ; plafond : celui que la base donne (registry/plafond-sessions.mjs, plafondEnVigueur).
+export function etatSessions(n, plafond) {
   if (!Number.isInteger(n) || n < 0) return {etat: 'orange', detail: 'compte des sessions illisible'};
-  const part = `${n} session(s) vivante(s) sur ${PLAFOND}`;
-  if (n >= PLAFOND) return {etat: 'rouge', detail: `${part} : le registre refuse toute nouvelle session (plafond atteint)`};
-  if (n >= ALERTE) return {etat: 'orange', detail: `${part} : plafond proche, chercher qui en ouvre`};
+  if (!Number.isInteger(plafond) || plafond <= 0) return {etat: 'orange', detail: 'plafond en vigueur illisible'};
+  const part = `${n} session(s) vivante(s) sur ${plafond}`, etat = COULEUR[etatCapacite(n, plafond)];
+  if (etat === 'rouge') return {etat, detail: `${part} : le registre refuse toute nouvelle session (plafond atteint)`};
+  if (etat === 'orange') return {etat, detail: `${part} : plafond proche, chercher qui en ouvre`};
   return {etat: 'ok', detail: part};
 }
 
@@ -36,7 +40,7 @@ export function cleOperateur(racine = '.') {
 
 const ETATS_PUBLICS = {
   'ok': {etat: 'ok', detail: 'moins de 80 % du plafond (point de santé public)'},
-  'chargée': {etat: 'orange', detail: `80 % du plafond de ${PLAFOND} atteint (point de santé public) : chercher qui en ouvre`},
+  'chargée': {etat: 'orange', detail: '80 % du plafond en vigueur atteint (point de santé public) : chercher qui en ouvre'},
   'pleine': {etat: 'rouge', detail: 'plafond atteint (point de santé public) : le registre refuse toute nouvelle session'},
 };
 
@@ -61,8 +65,8 @@ export async function lireSessions({site, cle, fetchImpl = fetch}) {
   if (!r.ok) return {etat: 'orange', detail: `lecture opérateur refusée (HTTP ${r.status})`};
   let corps;
   try { corps = await r.json(); } catch { return {etat: 'orange', detail: 'réponse opérateur illisible'}; }
-  const garde = {sessions: Number(corps?.sessions), mode: typeof corps?.mode === 'string' ? corps.mode : null};
-  return {...etatSessions(garde.sessions), ...garde};
+  const garde = {sessions: Number(corps?.sessions), plafond_sessions: plafondEnVigueur(corps), mode: typeof corps?.mode === 'string' ? corps.mode : null};
+  return {...etatSessions(garde.sessions, garde.plafond_sessions), ...garde};
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

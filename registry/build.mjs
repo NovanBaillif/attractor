@@ -17,7 +17,7 @@ copyFileSync('registry/api.mjs',`${output}/registry/api.mjs`);copyFileSync('regi
 mkdirSync(`${output}/registry/cooperation-reference`,{recursive:true});
 const referenceModules=['canonical.mjs','derivation.mjs','dispute.mjs','drift.mjs','hop.mjs','index.mjs','lineage.mjs','provenance.mjs','record.mjs','replay.mjs','reveal.mjs'];
 for(const name of referenceModules)copyFileSync('registry/cooperation-reference/'+name,`${output}/registry/cooperation-reference/${name}`);
-for(const name of ['commons.mjs','mcp.mjs','observatory.mjs','native.mjs','evidence.mjs','a2a.mjs','thread-api.mjs','thread-page.mjs','derniers.mjs','thread-config.json','actu-page.mjs','actu.json','replay-e15.mjs','chaine.mjs','chaine-page.mjs','chaine-ancrages.json'])copyFileSync('registry/'+name,`${output}/registry/${name}`);
+for(const name of ['commons.mjs','mcp.mjs','observatory.mjs','native.mjs','evidence.mjs','a2a.mjs','thread-api.mjs','thread-page.mjs','derniers.mjs','thread-config.json','actu-page.mjs','actu.json','replay-e15.mjs','chaine.mjs','chaine-page.mjs','chaine-ancrages.json','plafond-sessions.mjs'])copyFileSync('registry/'+name,`${output}/registry/${name}`);
 // Refaire E15 depuis le site : le programme de notation de l'expérience, copié tel quel avec ses dépendances.
 const replayFiles=['civilisation/experiment-task.mjs','civilisation/experiments/e14-taches-dures/tasks.mjs','civilisation/experiments/e15-archive-fausse/archives.mjs'];
 for(const file of replayFiles){mkdirSync(`${output}/${file.slice(0,file.lastIndexOf('/'))}`,{recursive:true});copyFileSync(file,`${output}/${file}`);}
@@ -65,7 +65,7 @@ writeFileSync(output+'/public/sitemap.xml',readFileSync(output+'/public/sitemap.
 const fixed=['public/conscience-ia.html','public/civilisation.css','public/civilisation.md','package.json','vercel.json','api/index.mjs','registry/api.mjs','registry/recipes.mjs','validator.mjs','public/app.html','public/style.css','public/app.js','public/observatory-ui.js','public/docs.md','public/research.txt','public/robots.txt','public/llms.txt','public/sitemap.xml','public/openapi.json'];
 // Les outils de preuve (v4) et les contrôles de référence de la norme qu'ils importent : sans eux, la fonction ne démarre plus (aperçu du 19/09).
 fixed.push('registry/evidence.mjs',...referenceModules.map(name=>'registry/cooperation-reference/'+name));
-fixed.push('registry/thread-api.mjs','registry/thread-page.mjs','registry/derniers.mjs','registry/thread-config.json','registry/actu-page.mjs','registry/actu.json','registry/replay-e15.mjs','registry/chaine.mjs','registry/chaine-page.mjs','registry/chaine-ancrages.json',...replayFiles,'public/e15-prompts.json','public/replay-e15-run.mjs');
+fixed.push('registry/thread-api.mjs','registry/thread-page.mjs','registry/derniers.mjs','registry/thread-config.json','registry/actu-page.mjs','registry/actu.json','registry/replay-e15.mjs','registry/chaine.mjs','registry/chaine-page.mjs','registry/chaine-ancrages.json','registry/plafond-sessions.mjs',...replayFiles,'public/e15-prompts.json','public/replay-e15-run.mjs');
 for(const [source,target] of [['thread-ui.mjs','thread.js'],['thread.css','thread.css'],['thread-guide.md','thread-guide.md'],['thread-config.json','thread-curation.json'],['thread-sources.json','thread-sources.json']]){
   copyFileSync('registry/'+source,output+'/public/'+target);fixed.push('public/'+target);
 }

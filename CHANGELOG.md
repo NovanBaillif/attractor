@@ -63,6 +63,8 @@ les empreintes (`registry/deploy.mjs`).
   chiffre exact, aucune donnée de session. Ce mot n'ouvre aucune session et ne compte dans aucune limite d'appels.
   Avec la clé, le contrôle lit toujours le compte exact.
 
+**Plafond des sessions porté à 20 000 jusqu'au 8 janvier 2027 à 0 h UTC, puis revenu tout seul à 10 000**, écrit une seule fois dans la fonction de la base, que le site et le contrôle du matin lisent ; rien n'est effacé (fonction à remplacer en base par `node registry/quota-db.mjs apply`).
+
 Tests : `registry/sessions-differees.test.mjs`, `registry/deploy-reseau.test.mjs`,
 `registry/capacite-publique.test.mjs`, `registry/sessions-capacite.test.mjs`.
 

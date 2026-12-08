@@ -9,25 +9,41 @@ const faux = (corps, status = 200) => async (url, options) => {
   return {ok: status < 400, status, json: async () => corps};
 };
 
-test('seuils : vert sous 8 000, orange de 8 000 à 9 999, rouge à 10 000 et au-delà', () => {
-  assert.equal(etatSessions(0).etat, 'ok');
-  assert.equal(etatSessions(7999).etat, 'ok');
-  assert.equal(etatSessions(8000).etat, 'orange');
-  assert.equal(etatSessions(9999).etat, 'orange');
-  assert.equal(etatSessions(10000).etat, 'rouge');
-  assert.match(etatSessions(10000).detail, /refuse toute nouvelle session/);
-  assert.equal(etatSessions(12000).etat, 'rouge');
-  assert.equal(etatSessions(NaN).etat, 'orange');
+test('seuils sur le plafond en vigueur : avant le 08/01 (20 000), orange à 16 000, rouge à 20 000', () => {
+  assert.equal(etatSessions(0, 20000).etat, 'ok');
+  assert.equal(etatSessions(15999, 20000).etat, 'ok');
+  assert.equal(etatSessions(16000, 20000).etat, 'orange');
+  assert.equal(etatSessions(19999, 20000).etat, 'orange');
+  assert.equal(etatSessions(20000, 20000).etat, 'rouge');
+  assert.match(etatSessions(20000, 20000).detail, /sur 20000 : le registre refuse toute nouvelle session/);
+});
+
+test('seuils sur le plafond en vigueur : après le 08/01 (10 000), orange à 8 000, rouge à 10 000', () => {
+  assert.equal(etatSessions(7999, 10000).etat, 'ok');
+  assert.equal(etatSessions(8000, 10000).etat, 'orange');
+  assert.equal(etatSessions(9999, 10000).etat, 'orange');
+  assert.equal(etatSessions(10000, 10000).etat, 'rouge');
+  assert.equal(etatSessions(12000, 10000).etat, 'rouge');
+  assert.equal(etatSessions(NaN, 10000).etat, 'orange');
+  assert.equal(etatSessions(10, null).etat, 'orange');
 });
 
 test('lecture opérateur simulée : le faux chiffre donne la bonne couleur, seuls sessions et mode sont gardés', async () => {
   const site = 'https://site.example', cle = 'cle-de-test';
-  const plein = await lireSessions({site, cle, fetchImpl: faux({sessions: 10000, mode: 'NORMAL', events: [{user_agent: 'privé'}]})});
+  const plein = await lireSessions({site, cle, fetchImpl: faux({sessions: 20000, plafond_sessions: 20000, mode: 'NORMAL', events: [{user_agent: 'privé'}]})});
   assert.equal(plein.etat, 'rouge');
-  assert.deepEqual(Object.keys(plein).sort(), ['detail', 'etat', 'mode', 'sessions']);
+  assert.deepEqual(Object.keys(plein).sort(), ['detail', 'etat', 'mode', 'plafond_sessions', 'sessions']);
   assert.equal(JSON.stringify(plein).includes('privé'), false);
+  // Avant le 08/01, 12 000 est loin du plafond ; après, le même compte est rouge.
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 12000, plafond_sessions: 20000, mode: 'NORMAL'})})).etat, 'ok');
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 17000, plafond_sessions: 20000, mode: 'NORMAL'})})).etat, 'orange');
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 12000, plafond_sessions: 10000, mode: 'NORMAL'})})).etat, 'rouge');
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 8500, plafond_sessions: 10000, mode: 'NORMAL'})})).etat, 'orange');
+  // Base d'avant la migration : pas de plafond renvoyé, c'est celui de l'ancienne fonction (10 000).
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 10000, mode: 'NORMAL'})})).etat, 'rouge');
   assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 8500, mode: 'NORMAL'})})).etat, 'orange');
   assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 560, mode: 'NORMAL'})})).etat, 'ok');
+  assert.equal((await lireSessions({site, cle, fetchImpl: faux({sessions: 560, plafond_sessions: 'x', mode: 'NORMAL'})})).etat, 'orange');
 });
 
 test('sans clé, refusé ou injoignable : orange, jamais vert', async () => {

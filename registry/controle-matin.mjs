@@ -116,7 +116,7 @@ if (existsSync('registry/thread-sources.json') && existsSync('registry/thread-co
 
 // 5 ter. La place des sessions, ajoutée le 08/12/2026 : le registre a refusé toute nouvelle session pendant que
 // ce contrôle restait au vert, car il ne teste jamais l'ouverture d'une session. Il lit le compte par la lecture
-// opérateur, sans rien ouvrir. Orange à partir de 8 000, rouge à 10 000 (le plafond). Détail : sessions-capacite.mjs.
+// opérateur, sans rien ouvrir. Orange dès 80 % du plafond en vigueur, rouge au plafond (donné par la base). Détail : sessions-capacite.mjs.
 {
   const s = await lireSessions({site: SITE, cle: cleOperateur()});
   dire(s.etat, 'place des sessions', s.detail);
