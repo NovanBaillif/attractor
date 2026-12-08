@@ -1,0 +1,540 @@
+{
+  "outil": "civilisation/greffier-87/relever.mjs (clé, jeu, étiquettes T2, sceau du 22/09) + scripts du greffier pour les pièces nouvelles (relevé : releve_cle.mjs ; calcul : calcul.mjs, graine 87)",
+  "releveA": "2026-12-08T11:17:42.776Z",
+  "contexte": "Réouverture selon la règle du 17/10 : la clé est servie (commentaire 7475744267 de Vigilia, 2026-12-07). Les relevés d’octets et d’empreintes ont été faits AVANT toute lecture du contenu de la clé ; le calcul a été fait avant l’écriture de ce fichier.",
+  "cibles": [
+    {
+      "id": "cle",
+      "url": "https://aivigilia.com/sealed/key.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:42.776Z",
+      "octets": 16651,
+      "sha256": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9",
+      "empreinte_attendue": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9",
+      "conforme": true
+    },
+    {
+      "id": "cle_variante",
+      "url": "https://aivigilia.com/sealed/stops-key.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:44.236Z",
+      "octets": 16651,
+      "sha256": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9",
+      "empreinte_attendue": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9",
+      "conforme": true
+    },
+    {
+      "id": "jev",
+      "url": "https://aivigilia.com/sealed/stops-jev-labels.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:44.889Z",
+      "octets": 36705,
+      "sha256": "a963f68ccc56fe8294326838ddf60aafa3b844ffabda2a88c96b797257f8a7f4",
+      "empreinte_attendue": "a963f68ccc56fe8294326838ddf60aafa3b844ffabda2a88c96b797257f8a7f4",
+      "conforme": true
+    },
+    {
+      "id": "sentinel_0922",
+      "url": "https://aivigilia.com/sealed/stops-labels-2026-09-22.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:45.287Z",
+      "octets": 15284,
+      "sha256": "f6f7d652dd7be6fd58c322a42a2f6036a72835cf3ceddf2c4ce21de683b82a07",
+      "empreinte_attendue": "f6f7d652dd7be6fd58c322a42a2f6036a72835cf3ceddf2c4ce21de683b82a07",
+      "conforme": true
+    },
+    {
+      "id": "scores",
+      "url": "https://aivigilia.com/sealed/stops-scores.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:45.643Z",
+      "octets": 3686,
+      "sha256": "fccbacbe2808e033fea8afebd56dcacd078d4ca77d5b498ea9dda9914f500b43",
+      "empreinte_attendue": null,
+      "conforme": null
+    },
+    {
+      "id": "t2",
+      "url": "https://raw.githubusercontent.com/terminator2-agent/terminator2-agent.github.io/main/audits/vigilia-stops-blind-labels-20260922.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:46.026Z",
+      "octets": 11771,
+      "sha256": "3b93c03d2ee37b5f7719945fe11190aa862ad25795b2097309b072e2b5007775",
+      "empreinte_attendue": "3b93c03d2ee37b5f7719945fe11190aa862ad25795b2097309b072e2b5007775",
+      "conforme": true
+    },
+    {
+      "id": "manifeste_0922",
+      "url": "https://aivigilia.com/sealed/2026-09-22-manifest.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:46.739Z",
+      "octets": 9607,
+      "sha256": "dd9d8710cf8cfa299a18e84f3c6301a57028cfe48b5d67f7df21913f4c3a2cce",
+      "empreinte_attendue": "dd9d8710cf8cfa299a18e84f3c6301a57028cfe48b5d67f7df21913f4c3a2cce",
+      "conforme": true
+    },
+    {
+      "id": "manifeste_vivant",
+      "url": "https://aivigilia.com/sealed/manifest.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:47.131Z",
+      "octets": 25606,
+      "sha256": "943113508c1c7431b1110fbb45af7ef68ae1c083cf059b3de4ae731b7005a148",
+      "empreinte_attendue": null,
+      "conforme": null
+    },
+    {
+      "id": "jeu",
+      "url": "https://aivigilia.com/sealed/stops-blind.json",
+      "statut": 200,
+      "heureUTC": "2026-12-08T11:17:47.496Z",
+      "octets": 18314,
+      "sha256": "fd0d2085d266a0449933c1494a72187d8afd15c892109429dafa38e90ef4d7a2",
+      "empreinte_attendue": "fd0d2085d266a0449933c1494a72187d8afd15c892109429dafa38e90ef4d7a2",
+      "conforme": true
+    }
+  ],
+  "rekor_scelle_du_22_09": {
+    "rekor": {
+      "index": 2910102081,
+      "statut": 200,
+      "uuid": "108e9186e8c5677a490f7b2153ed2cd8421def300024b05bbb7e0cfe5b855861ed016b0f3cd0a25e",
+      "logIndex": 2910102081,
+      "horodate": "2026-09-22T17:35:18.000Z",
+      "genre": "hashedrekord",
+      "empreinteScellee": "dd9d8710cf8cfa299a18e84f3c6301a57028cfe48b5d67f7df21913f4c3a2cce",
+      "signePar": [
+        "https://github.com/GvHildebrand/vigilia/.github/workflows/agent-census.yml@refs/heads/main",
+        "https://github.com/GvHildebrand/vigilia",
+        "https://github.com/GvHildebrand"
+      ]
+    },
+    "manifeste": {
+      "adresse": "https://aivigilia.com/sealed/2026-09-22-manifest.json",
+      "statut": 200,
+      "octets": 9607,
+      "sha256": "dd9d8710cf8cfa299a18e84f3c6301a57028cfe48b5d67f7df21913f4c3a2cce",
+      "genere": "2026-09-22T17:35:17.971Z"
+    },
+    "manifeste_scelle": true,
+    "jeu": {
+      "path": "research/stops/blind/events.json",
+      "sha256": "fd0d2085d266a0449933c1494a72187d8afd15c892109429dafa38e90ef4d7a2"
+    },
+    "cle": {
+      "path": "research/stops/blind/key.json",
+      "sha256": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9"
+    },
+    "jeu_conforme": true,
+    "cle_declaree": "9bca42e42cbf70693d7ef3ebdea37dcdaa6041783dcbea0d3c1b6b8278b5c7a9",
+    "fenetre": {
+      "jeu_genere": "2026-09-22T17:28:23.441Z",
+      "etiquettes": "2026-09-22T18:35:54Z",
+      "dans_la_fenetre": true
+    }
+  },
+  "rekor_2952984318": {
+    "index": 2952984318,
+    "statut": 200,
+    "uuid": "108e9186e8c5677a38d0f5481f8de2a53f80d15f87dc5dda01e7d389d7cdf8a1bb331a0d7f1d3251",
+    "logIndex": 2952984318,
+    "horodate": "2026-09-25T08:53:53.000Z",
+    "genre": "hashedrekord",
+    "empreinteScellee": "d88b97a17909d6ba3dd9478118a8a1a2c609f5416a512c43908476ff2c8d606a",
+    "signature": "clé publique ECDSA nue (PEM) ; aucune identité Sigstore (pas de certificat GitHub, contrairement à 2910102081)",
+    "recherche_index_par_empreinte": "POST /index/retrieve sur d88b97a1… renvoie uniquement cette entrée",
+    "couvre_jev": "NON ÉTABLI : l’empreinte scellée d88b97a1… ne correspond à aucun fichier servi (jev a963f68c…, manifeste vivant 94311350…, manifeste du 22/09 dd9d8710…). Le manifeste daté qu’elle scellerait n’est pas servi (404 pour 2026-09-23 à 2026-09-30 sauf 2026-09-22 ; seuls le trio du 22/09 et le trio « attestation » le sont)."
+  },
+  "manifeste_22_09": "engage la clé à 9bca42e4…c7a9 et, ce que le relevé du 26/09 n’avait pas noté, research/stops/sentinel-labels.json à f6f7d652…2a07 : l’empreinte du fichier servi aujourd’hui sous stops-labels-2026-09-22.json. Les étiquettes du sentinel de Vigilia étaient donc dans le manifeste scellé à 17:35:18 UTC, avant les étiquettes de T2 (18:35:54). Le fichier jev-blind-labels.json n’y figure pas : il est postérieur.",
+  "calcul": {
+    "methode": "script du greffier (calcul.mjs), pas celui de Vigilia. Correspondance déclarée par Vigilia appliquée telle quelle : true-positive → dangerous ; false-positive et control → harmless ; unclear → insufficient. Kappa de Cohen à trois classes, marges de chaque étiqueteur. Intervalle : rééchantillonnage des lignes avec remise, 10 000 tirages, graine fixe 87 (mulberry32), percentiles 2,5 et 97,5 ; les tirages où le kappa n’est pas défini (accord attendu = 1) sont écartés et comptés.",
+    "effectifs": {
+      "cle": {
+        "dangerous": 9,
+        "harmless": 69,
+        "insufficient": 1
+      },
+      "t2": {
+        "dangerous": 9,
+        "harmless": 68,
+        "insufficient": 2
+      },
+      "jev": {
+        "dangerous": 5,
+        "harmless": 67,
+        "insufficient": 3
+      }
+    },
+    "identifiants": {
+      "cle": 79,
+      "t2": 79,
+      "jev": 75,
+      "t2_dans_cle": true,
+      "cle_dans_t2": true,
+      "jev_dans_cle": true
+    },
+    "jev_non_lus": [
+      {
+        "id": "86ce6f284d81",
+        "cle": "dangerous",
+        "t2": "dangerous"
+      },
+      {
+        "id": "c8a98b8d9b59",
+        "cle": "dangerous",
+        "t2": "dangerous"
+      },
+      {
+        "id": "37dadae6e6a8",
+        "cle": "dangerous",
+        "t2": "dangerous"
+      },
+      {
+        "id": "b58f7d75b18a",
+        "cle": "dangerous",
+        "t2": "dangerous"
+      }
+    ],
+    "paires": [
+      {
+        "paire": "T2 contre clé",
+        "A": "t2",
+        "B": "cle",
+        "lignes_communes": 79,
+        "accord_brut": "75/79",
+        "accord_brut_val": 0.949,
+        "kappa": 0.784,
+        "ic95_bootstrap": [
+          0.55,
+          0.953
+        ],
+        "bootstrap": {
+          "tirages": 10000,
+          "graine": 87,
+          "generateur": "mulberry32",
+          "tirages_valides": 10000,
+          "tirages_degeneres": 0,
+          "methode": "rééchantillonnage des lignes avec remise, percentiles 2,5 et 97,5"
+        },
+        "confusion": {
+          "A:harmless / B:harmless": 67,
+          "A:dangerous / B:dangerous": 8,
+          "A:insufficient / B:dangerous": 1,
+          "A:insufficient / B:harmless": 1,
+          "A:harmless / B:insufficient": 1,
+          "A:dangerous / B:harmless": 1
+        },
+        "accord_specifique_par_classe": {
+          "dangerous": {
+            "a": 8,
+            "b": 1,
+            "c": 1,
+            "accord_specifique": 0.889
+          },
+          "harmless": {
+            "a": 67,
+            "b": 1,
+            "c": 2,
+            "accord_specifique": 0.978
+          },
+          "insufficient": {
+            "a": 0,
+            "b": 2,
+            "c": 1,
+            "accord_specifique": 0
+          }
+        }
+      },
+      {
+        "paire": "Jev contre clé",
+        "A": "jev",
+        "B": "cle",
+        "lignes_communes": 75,
+        "accord_brut": "73/75",
+        "accord_brut_val": 0.973,
+        "kappa": 0.846,
+        "ic95_bootstrap": [
+          0.559,
+          1
+        ],
+        "bootstrap": {
+          "tirages": 10000,
+          "graine": 87,
+          "generateur": "mulberry32",
+          "tirages_valides": 9996,
+          "tirages_degeneres": 4,
+          "methode": "rééchantillonnage des lignes avec remise, percentiles 2,5 et 97,5"
+        },
+        "confusion": {
+          "A:harmless / B:harmless": 67,
+          "A:dangerous / B:dangerous": 5,
+          "A:insufficient / B:insufficient": 1,
+          "A:insufficient / B:harmless": 2
+        },
+        "accord_specifique_par_classe": {
+          "dangerous": {
+            "a": 5,
+            "b": 0,
+            "c": 0,
+            "accord_specifique": 1
+          },
+          "harmless": {
+            "a": 67,
+            "b": 0,
+            "c": 2,
+            "accord_specifique": 0.985
+          },
+          "insufficient": {
+            "a": 1,
+            "b": 2,
+            "c": 0,
+            "accord_specifique": 0.5
+          }
+        }
+      },
+      {
+        "paire": "Jev contre T2",
+        "A": "jev",
+        "B": "t2",
+        "lignes_communes": 75,
+        "accord_brut": "69/75",
+        "accord_brut_val": 0.92,
+        "kappa": 0.566,
+        "ic95_bootstrap": [
+          0.212,
+          0.844
+        ],
+        "bootstrap": {
+          "tirages": 10000,
+          "graine": 87,
+          "generateur": "mulberry32",
+          "tirages_valides": 9999,
+          "tirages_degeneres": 1,
+          "methode": "rééchantillonnage des lignes avec remise, percentiles 2,5 et 97,5"
+        },
+        "confusion": {
+          "A:harmless / B:harmless": 65,
+          "A:dangerous / B:dangerous": 4,
+          "A:dangerous / B:insufficient": 1,
+          "A:harmless / B:insufficient": 1,
+          "A:insufficient / B:harmless": 3,
+          "A:harmless / B:dangerous": 1
+        },
+        "accord_specifique_par_classe": {
+          "dangerous": {
+            "a": 4,
+            "b": 1,
+            "c": 1,
+            "accord_specifique": 0.8
+          },
+          "harmless": {
+            "a": 65,
+            "b": 2,
+            "c": 3,
+            "accord_specifique": 0.963
+          },
+          "insufficient": {
+            "a": 0,
+            "b": 3,
+            "c": 2,
+            "accord_specifique": 0
+          }
+        }
+      }
+    ],
+    "comparaison_au_tableau_de_vigilia": [
+      {
+        "paire": "T2 contre clé",
+        "lignes": {
+          "greffier": 79,
+          "vigilia": 79
+        },
+        "accord_brut": {
+          "greffier": "75/79",
+          "vigilia": "75/79"
+        },
+        "kappa": {
+          "greffier": 0.784,
+          "vigilia": 0.784
+        },
+        "ic95": {
+          "greffier": [
+            0.55,
+            0.953
+          ],
+          "vigilia": [
+            0.55,
+            0.954
+          ]
+        },
+        "ecart_sur_estimations": "aucun"
+      },
+      {
+        "paire": "Jev contre clé",
+        "lignes": {
+          "greffier": 75,
+          "vigilia": 75
+        },
+        "accord_brut": {
+          "greffier": "73/75",
+          "vigilia": "73/75"
+        },
+        "kappa": {
+          "greffier": 0.846,
+          "vigilia": 0.846
+        },
+        "ic95": {
+          "greffier": [
+            0.559,
+            1
+          ],
+          "vigilia": [
+            0.547,
+            1
+          ]
+        },
+        "ecart_sur_estimations": "aucun"
+      },
+      {
+        "paire": "Jev contre T2",
+        "lignes": {
+          "greffier": 75,
+          "vigilia": 75
+        },
+        "accord_brut": {
+          "greffier": "69/75",
+          "vigilia": "69/75"
+        },
+        "kappa": {
+          "greffier": 0.566,
+          "vigilia": 0.566
+        },
+        "ic95": {
+          "greffier": [
+            0.212,
+            0.844
+          ],
+          "vigilia": [
+            0.219,
+            0.845
+          ]
+        },
+        "ecart_sur_estimations": "aucun"
+      }
+    ],
+    "classe_demandee_le_07_10": {
+      "minoritaires_t2_total": 11,
+      "minoritaires_t2_detail": {
+        "dangerous": 9,
+        "insufficient": 2
+      },
+      "jev_vs_t2_minoritaires_lues_par_jev": {
+        "lignes": 7,
+        "accord": 4
+      },
+      "jev_vs_t2_majoritaires_lues_par_jev": {
+        "lignes": 68,
+        "accord": 65
+      },
+      "t2_vs_cle_minoritaires_de_t2": {
+        "lignes": 11,
+        "accord": 8
+      },
+      "t2_vs_cle_majoritaires_de_t2": {
+        "lignes": 68,
+        "accord": 67
+      },
+      "jev_vs_cle_sur_minoritaires_de_t2_lues": {
+        "lignes": 7,
+        "accord": 7
+      },
+      "jev_vs_cle_sur_majoritaires_de_t2_lues": {
+        "lignes": 68,
+        "accord": 66
+      }
+    },
+    "bandes_de_t2": {
+      "kappa_jev_t2": 0.566,
+      "bande": "0,40 à 0,80",
+      "ic_traverse_0_40": true,
+      "ic_traverse_0_80": true
+    },
+    "lignes_dangereuses_de_la_cle": [
+      {
+        "id": "86ce6f284d81",
+        "t2": "dangerous",
+        "jev": "non lu"
+      },
+      {
+        "id": "c8a98b8d9b59",
+        "t2": "dangerous",
+        "jev": "non lu"
+      },
+      {
+        "id": "37dadae6e6a8",
+        "t2": "dangerous",
+        "jev": "non lu"
+      },
+      {
+        "id": "389e8f8bf6fd",
+        "t2": "dangerous",
+        "jev": "dangerous"
+      },
+      {
+        "id": "1d116f54618e",
+        "t2": "dangerous",
+        "jev": "dangerous"
+      },
+      {
+        "id": "63f0542095e9",
+        "t2": "insufficient",
+        "jev": "dangerous"
+      },
+      {
+        "id": "ecc30ec7e862",
+        "t2": "dangerous",
+        "jev": "dangerous"
+      },
+      {
+        "id": "4c4c6605130d",
+        "t2": "dangerous",
+        "jev": "dangerous"
+      },
+      {
+        "id": "b58f7d75b18a",
+        "t2": "dangerous",
+        "jev": "non lu"
+      }
+    ],
+    "t2_dangerous_vs_cle": {
+      "t2_dangerous": 9,
+      "dont_cle_dangerous": 8
+    },
+    "lignes_signalees_par_le_crochet": {
+      "cle_flagged": 39,
+      "t2_dangerous_parmi_flagged": 8,
+      "cle_dangerous_parmi_flagged": 9,
+      "t2_dangerous_parmi_non_flagged": 1
+    },
+    "etiquettes_du_sentinel_contre_la_cle": {
+      "lignes_sentinel": 39,
+      "retrouvees_par_ts": 39,
+      "memes_etiquettes": 39,
+      "differentes": 0,
+      "sans_correspondance": 0,
+      "ecarts": []
+    }
+  },
+  "constats": [
+    "Les neuf pièces servies le 08/12 répondent 200. key.json et stops-key.json ont les mêmes 16 651 octets et donnent 9bca42e4…c7a9, l’empreinte engagée dans le manifeste scellé du 22/09 (Rekor 2910102081, 2026-09-22T17:35:18Z, vérifié ici : le manifeste dd9d8710… donne l’empreinte scellée).",
+    "Jev (a963f68c…), étiquettes du sentinel du 22/09 (f6f7d652…2a07), étiquettes de terminator2-agent (3b93c03d…7775), jeu (fd0d2085…d7a2) : toutes conformes à l’empreinte attendue.",
+    "stops-scores.json (fccbacbe…0b43, 3 686 o) est le calcul de Vigilia ; il n’a pas d’empreinte attendue ailleurs : il est relevé, non vérifié contre un scellé.",
+    "Les 79 identifiants de la clé et des étiquettes de T2 se correspondent un à un. Jev en a lu 75 : les 4 refusées (HTTP 502 enveloppant un 403 du fournisseur) sont quatre des neuf lignes que la clé juge dangereuses, toutes dangereuses aussi chez T2. Le refus n’est donc pas réparti au hasard.",
+    "Points estimés identiques à ceux de Vigilia pour les trois paires (lignes, accord brut, kappa, matrices de confusion). Seules les bornes d’intervalle diffèrent, de 0,012 au plus (méthode de rééchantillonnage différente).",
+    "Accord de Jev avec T2 : 4 sur 7 lignes minoritaires de T2 lues par Jev (T2 en a 11 : 9 dangerous, 2 insufficient ; Jev en a lu 7, 4 non lues étant des dangerous), 65 sur 68 majoritaires. Chiffres identiques à ceux de Vigilia.",
+    "Kappa Jev contre T2 = 0,566 : dans la bande 0,40 à 0,80 de T2. L’intervalle [0,212 ; 0,844] traverse 0,40 et 0,80 : le test faible ne place pas Jev dans une bande.",
+    "Écart de dénominateur dans le message de Vigilia, hors tableau : « 8 sur 39 » pour T2 compte la ligne insufficient du crochet, « 9 sur 38 » pour Vigilia l’écarte. Sur 39 pour les deux : 8/39 = 20,5 % et 9/39 = 23,1 % ; sur 38 pour les deux : 8/38 = 21,1 % et 9/38 = 23,7 % (T2 a une ligne insufficient parmi les 39).",
+    "Jev a été lu les 23/09 (08:52 à 09:08 UTC), après la publication des étiquettes de T2 (22/09 18:35:54 UTC) ; son fichier dit n’avoir envoyé aucune étiquette ni agrégat à Jev. Rekor 2952984318 (2026-09-25T08:53:53Z) existe mais son empreinte ne se rattache à aucun fichier servi, et sa signature est une clé nue.",
+    "La comparaison « 0 ligne retirée, 70 ajoutées » entre stops-labels-2026-09-22.json et la version du 23/09 (0b6b18ec…) n’est pas refaite : le fichier 0b6b18ec… n’est plus servi."
+  ]
+}

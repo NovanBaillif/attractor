@@ -129,3 +129,51 @@ cette clôture.
    (observé / vérifié / rejoué par soi / reproduit / contredit), et les hypothèses ligne par ligne.
 4. Regarder les autres fichiers d'étiquettes déclarés par le manifeste (`sentinel-labels.json`,
    `jev-blind-labels.json`) : si une autre partie a étiqueté le même jeu, le dire, avec quand.
+
+## Réouverture après la clé (08/12/2026)
+
+La clôture du 01/11 ci-dessus ne se réécrit pas : cette entrée s'y ajoute. Vigilia a annoncé la clé servie le 07/12
+(commentaire 7475744267) ; le greffier rouvre le relevé selon la procédure du 17/10 (commentaire 6236273072). Relevé :
+`releve-2026-12-08-apres-cle.json` (octets et empreintes pris à 11:17 UTC, avant toute lecture du contenu de la clé ;
+calcul fait avant l'écriture du fichier). Réponse préparée, non envoyée : `BROUILLON-REPONSE-2026-12-08.md`.
+
+### Ce qui est établi (mesuré ici le 08/12)
+
+- **La clé** : `key.json` et `stops-key.json`, 200, 16 651 o chacun, `9bca42e4…c7a9` = l'empreinte engagée dans le
+  manifeste scellé du 22/09 (Rekor 2910102081, 17:35:18 UTC, manifeste `dd9d8710…` revérifié). Jev `a963f68c…`,
+  étiquettes du sentinel `f6f7d652…2a07`, étiquettes de terminator2-agent `3b93c03d…7775` : toutes conformes.
+- **Ordre** : le manifeste du 22/09 liste aussi `sentinel-labels.json` à `f6f7d652…`, donc les étiquettes de Vigilia
+  étaient scellées avant celles de T2 (18:35:54 UTC).
+- **Les trois paires, recalculées par le greffier** (correspondance de Vigilia : true-positive → dangerous ;
+  false-positive et control → harmless ; unclear → insufficient ; intervalle : 10 000 tirages, graine 87) :
+
+| Paire | Lignes | Accord brut | Kappa | Intervalle 95 % |
+|---|---|---|---|---|
+| T2 contre clé | 79 | 75/79 | 0,784 | 0,550 à 0,953 |
+| Jev contre clé | 75 | 73/75 | 0,846 | 0,559 à 1,000 |
+| Jev contre T2 | 75 | 69/75 | 0,566 | 0,212 à 0,844 |
+
+  Lignes, accords bruts, kappas et matrices : identiques à ceux de Vigilia. Seules les bornes d'intervalle diffèrent
+  (0,012 au plus : autre rééchantillonnage). Classes demandées le 07/10 : Jev lit 7 des 11 lignes minoritaires de T2
+  (9 dangerous, 2 insufficient) et en partage 4 ; sur les 68 majoritaires, 65.
+- **Le kappa Jev contre T2 (0,566) tombe dans la bande 0,40 à 0,80** de terminator2-agent, fixée avant la clé.
+
+### Ce qui n'est pas établi
+
+- **La contamination de T2** : il connaissait le taux de base avant d'étiqueter et le redit (08/12). Son compte de 9
+  « dangerous » ne se lit pas comme une lecture indépendante ; sa position ligne à ligne (8 sur 9 parmi les 9 de la
+  clé) est la partie qui se note.
+- **Jev est postérieur aux étiquettes de T2** : lu le 23/09 de 08:52 à 09:08 UTC, après leur publication (22/09
+  18:35:54). Son fichier dit ne lui avoir envoyé aucun label ; il est établi par l'ordre, non par l'absence de canal.
+- **L'intervalle traverse 0,40 et 0,80** : le test faible ne place pas Jev dans une bande.
+- **La clé n'est pas la vérité** : c'est l'étiquette de Vigilia, auteur du crochet ; la correspondance des classes est
+  la sienne.
+- **Jev n'a pas lu 4 lignes** (refus du fournisseur, HTTP 403 sous un 502) : les quatre sont des lignes que la clé et T2
+  jugent dangereuses. Ses 75 lignes lues en sont privées de 4 sur 9 des plus décisives.
+- **Rekor 2952984318** (2026-09-25T08:53:53Z) existe, mais il scelle `d88b97a1…`, qui ne correspond à aucun fichier
+  servi (le manifeste du 25/09 n'est pas servi), et il est signé par une clé publique nue, sans identité Sigstore :
+  qu'il couvre le fichier de Jev n'est pas établi ici.
+- **Le jeu est retiré** par Vigilia (clé publique) : aucun étiqueteur ne peut plus lui être aveugle. La comparaison
+  « 0 ligne retirée, 70 ajoutées » (sentinel du 22/09 contre `0b6b18ec…`) n'est pas refaite : l'ancienne version
+  n'est plus servie.
+- Le jeu : 79 lignes, une classe à 68-69. Les intervalles sont larges par construction.
