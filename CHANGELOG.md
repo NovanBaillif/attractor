@@ -33,6 +33,13 @@ n'est créée qu'au premier vrai appel d'outil, sous ce même identifiant. Un id
 porte un sceau du serveur. L'A2A n'avait pas ce défaut (un message en texte libre n'ouvre déjà aucune session).
 Plafonds et purge inchangés. Tests : `registry/sessions-differees.test.mjs`.
 
+**Le contrôle du matin regarde maintenant la place des sessions.** Il n'avait rien vu, car il n'essaie jamais
+d'ouvrir une session : le même angle mort que le 25/09, quand le quota du jour était épuisé et le contrôle au
+vert. Il lit le nombre de sessions par la lecture réservée à l'opérateur, qui n'ouvre rien. Orange à partir de
+8 000, rouge à 10 000. Il ne garde que deux chiffres de la réponse : le nombre de sessions et le mode du registre.
+Éprouvé avec de faux chiffres (7 999 vert, 8 000 orange, 10 000 rouge) ; le 08/12 au soir, sur le vrai registre :
+rouge, 10 000 sur 10 000. Code : `registry/sessions-capacite.mjs`.
+
 **Données rafraîchies** : carte, mesures, état des réseaux.
 
 **L'envoi vers Vercel passait la limite de 10 Mo.** Les 277 fichiers du site partaient encodés dans une seule

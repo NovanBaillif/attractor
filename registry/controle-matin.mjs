@@ -18,6 +18,7 @@
 // douze jours » ; il ne peut pas écrire la page. Un système qui note sa propre qualité optimise la note.
 import {readFileSync, existsSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {lireSessions, cleOperateur} from './sessions-capacite.mjs';
 
 const SITE = 'https://attractor-observatory-demo.vercel.app';
 // 07/10/2026 : dans le cloud, le dépôt de la norme est extrait à côté (ATTRACTOR_NORME) ; sans lui ses cinq
@@ -111,6 +112,14 @@ if (existsSync('registry/thread-sources.json') && existsSync('registry/thread-co
   dire(manquants.length ? 'rouge' : 'ok', 'retard du fil',
     manquants.length ? `${manquants.length} message(s) relevé(s) et déclaré(s) mais absent(s) du registre (${manquants.slice(0, 3).map(c => c.id).join(', ')}${manquants.length > 3 ? '…' : ''}) : lancer node registry/thread-import.mjs publish`
       : `${enLigne.size} message(s) versés, aucun relevé en attente`);
+}
+
+// 5 ter. La place des sessions, ajoutée le 08/12/2026 : le registre a refusé toute nouvelle session pendant que
+// ce contrôle restait au vert, car il ne teste jamais l'ouverture d'une session. Il lit le compte par la lecture
+// opérateur, sans rien ouvrir. Orange à partir de 8 000, rouge à 10 000 (le plafond). Détail : sessions-capacite.mjs.
+{
+  const s = await lireSessions({site: SITE, cle: cleOperateur()});
+  dire(s.etat, 'place des sessions', s.detail);
 }
 
 // 6. Les contrôles de la norme, s'ils sont sur cette machine. Un code de sortie, pas une lecture de la dernière ligne.
