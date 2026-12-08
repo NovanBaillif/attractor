@@ -46,6 +46,26 @@ rouge, 10 000 sur 10 000. Code : `registry/sessions-capacite.mjs`.
 requête (10,5 Mo). Chaque fichier est maintenant envoyé à part, sous son empreinte ; le déploiement ne cite que
 les empreintes (`registry/deploy.mjs`).
 
+**Relecture du 08/12 : cinq corrections.**
+
+- *L'identifiant de session porte sa date.* Avant, un vieil identifiant pouvait recréer une session sans limite de
+  temps. Sa date d'émission est maintenant scellée avec lui. Après 30 jours, il reçoit « Session expired; initialize
+  a new session » et ne recrée rien.
+- *Une session expirée pas encore effacée ne donne plus une panne.* Le client recevait « Persistance temporairement
+  indisponible » (503). Il reçoit maintenant « initialize a new session ». Deux premiers appels lancés en même temps
+  donnent toujours une seule session.
+- *Un commentaire faux est corrigé.* Il disait que rien n'était écrit avant le premier refus. En fait, ce premier
+  essai compte déjà dans les limites d'appels. Le code ne change pas.
+- *L'envoi vers Vercel ne reste plus bloqué.* Chaque appel a un délai limite. Après une coupure ou un délai dépassé,
+  il réessaie, trois fois au plus, en attendant un peu plus à chaque fois. Le verrou de la production ne change pas.
+- *Le contrôle du matin voit la place des sessions sans la clé de l'opérateur.* Cette clé ne va pas dans GitHub. Le
+  point de santé public donne un seul mot : « ok », « chargée » (80 % du plafond ou plus) ou « pleine ». Pas de
+  chiffre exact, aucune donnée de session. Ce mot n'ouvre aucune session et ne compte dans aucune limite d'appels.
+  Avec la clé, le contrôle lit toujours le compte exact.
+
+Tests : `registry/sessions-differees.test.mjs`, `registry/deploy-reseau.test.mjs`,
+`registry/capacite-publique.test.mjs`, `registry/sessions-capacite.test.mjs`.
+
 ## 1.1.15 — 24 novembre 2026 · Claude
 
 Préparée le 24/11, pas encore en production (aperçu seulement, en attente de l'accord de l'opérateur).
