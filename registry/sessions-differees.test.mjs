@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {createHandler} from './api.mjs';
 import {deferredSession,deferredSource} from './mcp.mjs';
@@ -95,3 +96,30 @@ test('A2A : texte libre, ListTasks et requête invalide ne créent pas de sessio
   const call=await a2a({jsonrpc:'2.0',id:4,method:'SendMessage',params:{message:{role:'ROLE_USER',messageId:'m3',parts:[{data:{capability:'find_capability',arguments:{query:'verify'}}}]}}});
   assert.equal(call.status,200,JSON.stringify(call.body));assert.equal(await sessions(),1);
 });
+
+// Relecture du 08/12 (point 1) : le jeton scellé porte sa date d'émission, scellée avec lui. Au-delà de 30 jours (la vie
+// d'une session), il est refusé avec la réponse habituelle et ne recrée jamais de session en silence.
+const call=id=>({jsonrpc:'2.0',id,method:'tools/call',params:{name:'fingerprint_json',arguments:{value:id}}});
+const JOUR=86400000;
+test('jeton daté : au-delà de 30 jours ou venu du futur, « initialize a new session » et aucune session',async t=>{
+  const {db,sessions,mcp}=await registry(t);
+  const vieux=deferredSession(env,'unattributed',Date.now()-31*JOUR);
+  assert.equal(deferredSource(env,vieux),null);
+  const refus=await mcp(call(1),vieux);
+  assert.equal(refus.status,404);assert.match(refus.body.error.message,/Session expired; initialize a new session/);
+  const futur=deferredSession(env,'unattributed',Date.now()+2*JOUR);
+  assert.match((await mcp(call(2),futur)).body.error.message,/initialize a new session/);
+  assert.equal(await sessions(),0,'aucune session recréée');
+  // Même si une session vit encore en base sous ce jeton, un jeton scellé trop vieux ne sert plus.
+  await db.query('insert into attractor.sessions(token_hash,source) values($1,$2)',[createHash('sha256').update(vieux).digest('hex'),'unattributed']);
+  assert.match((await mcp(call(3),vieux)).body.error.message,/initialize a new session/);
+  // 29 jours : encore valable, la session naît au premier appel.
+  const recent=deferredSession(env,'unattributed',Date.now()-29*JOUR);
+  assert.equal(deferredSource(env,recent),'unattributed');
+  const ok=await mcp(call(4),recent);assert.equal(ok.status,200);assert.equal(ok.body.result.isError,false);
+  assert.equal(await sessions(),2);
+  // La date fait partie de ce qui est scellé : la changer casse le sceau.
+  const date=Math.floor((Date.now()-31*JOUR)/1000).toString(16).padStart(8,'0');
+  assert.equal(deferredSource(env,date+recent.slice(8)),null);
+});
+
