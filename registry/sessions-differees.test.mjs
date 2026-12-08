@@ -9,7 +9,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {createHandler} from './api.mjs';
-import {deferredSession,deferredSource} from './mcp.mjs';
+import {deferredSession,deferredSource,deferredToken} from './mcp.mjs';
 
 const env={ATTRACTOR_DB_URL:'test',ATTRACTOR_DB_KEY:'test',ATTRACTOR_NETWORK_KEY:'test-network-key',ATTRACTOR_ADMIN_KEY:'test-admin',ATTRACTOR_ORIGIN:'https://attractor.example'};
 
@@ -119,8 +119,13 @@ test('jeton daté : au-delà de 30 jours ou venu du futur, « initialize a new s
   assert.equal(deferredSource(env,recent),'unattributed');
   const ok=await mcp(call(4),recent);assert.equal(ok.status,200);assert.equal(ok.body.result.isError,false);
   assert.equal(await sessions(),2);
-  // La date fait partie de ce qui est scellé : la changer casse le sceau.
-  const date=Math.floor((Date.now()-31*JOUR)/1000).toString(16).padStart(8,'0');
+  // La date fait partie de ce qui est scellé : la changer casse le sceau. Nouvelle date DANS la fenêtre des 30 jours
+  // (relecture du 08/12, point 3) : seul le sceau peut refuser ce jeton.
+  const date=Math.floor((Date.now()-10*JOUR)/1000).toString(16).padStart(8,'0');
+  assert.notEqual(date,recent.slice(0,8));
+  const bienScelle=deferredToken(env,deferredSession(env,'unattributed',Date.now()-10*JOUR));
+  assert.deepEqual(bienScelle,{source:'unattributed',expired:false},'cette date, scellée, est valable');
+  assert.equal(deferredToken(env,date+recent.slice(8)),null,'date changée : sceau cassé, jeton non reconnu');
   assert.equal(deferredSource(env,date+recent.slice(8)),null);
 });
 
