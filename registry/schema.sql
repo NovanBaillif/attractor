@@ -43,12 +43,17 @@ create function public.attractor_rpc(p_op text,p_token_hash text,p_network_hash 
 language plpgsql security invoker set search_path='' as $$
 declare sid uuid; a attractor.artifacts; parent attractor.artifacts; exp attractor.exposures; st attractor.shared_states; state_parent attractor.shared_states; state_receipt attractor.state_reads; n integer; current_mode text; out jsonb; q text; day text:=to_char(now(),'YYYY-MM-DD'); minute text:=to_char(now(),'YYYY-MM-DD-HH24-MI');
   -- Plafond des sessions vivantes, écrit ici seulement (08/12/2026) : 20 000 jusqu'au 08/01/2027 00:00 UTC, puis 10 000
-  -- sans nouveau déploiement. L'opération 'admin' le donne au site et à l'alarme (registry/plafond-sessions.mjs).
+  -- sans nouveau déploiement. Les opérations 'health' et 'admin' le donnent au site et à l'alarme (registry/plafond-sessions.mjs).
   plafond_sessions integer:=case when now()<timestamptz '2027-01-08 00:00:00+00' then 20000 else 10000 end;
 begin
+  -- Point de santé public (relecture du 08/12/2026) : léger, avant le verrou global, hors quota, n'écrit rien. Un seul
+  -- count(*) sur les sessions et le plafond en vigueur ; le site n'en publie qu'un mot (ok, chargée, pleine).
+  if p_op='health' then
+    select mode into current_mode from attractor.settings where id=true;
+    return jsonb_build_object('mode',current_mode,'persistence',true,'protocol','0.2','sessions',(select count(*) from attractor.sessions),'plafond_sessions',plafond_sessions);
+  end if;
   -- One bounded transactional gate gives atomic quotas, lineage and caps.
   select mode into current_mode from attractor.settings where id=true for update;
-  if p_op='health' then return jsonb_build_object('mode',current_mode,'persistence',true,'protocol','0.2'); end if;
   if p_op='admin_mode' then
     update attractor.settings set mode=p_args->>'mode' where id=true;
     return jsonb_build_object('mode',p_args->>'mode');

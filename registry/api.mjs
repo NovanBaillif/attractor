@@ -35,16 +35,18 @@ const networkOf=(req,env,key=env.ATTRACTOR_NETWORK_KEY)=>{
 };
 // Capacité des sessions, publique sans clé (relecture du 08/12/2026, point 5) : un seul état, jamais le compteur.
 // « chargée » dès 80 % du plafond EN VIGUEUR, « pleine » au plafond. Le plafond vient de la base, avec le compte
-// (schema.sql, opération 'admin') : il n'est écrit qu'à cet endroit (registry/plafond-sessions.mjs).
+// (schema.sql, opération 'health') : il n'est écrit qu'à cet endroit (registry/plafond-sessions.mjs).
 export {etatCapacite};
 export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadConfig,actuOptions,chaineOptions,capaciteCacheMs=300000}={}){
   const thread=threadAccess(env,threadRpc,threadConfig);
   const actu=actuAccess(actuOptions);
   // La chaîne lit le fil public entier pour suivre une filiation ; elle n’écrit rien.
   const chaine=chaineAccess({lireTout:thread.lireTout,...(chaineOptions??{})});
-  // Le compte vient de l'opération 'admin', qui s'arrête dans schema.sql avant la purge et les quotas : elle n'ouvre
-  // aucune session et ne compte dans aucun quota. Seul l'état en sort ; lu au plus une fois par période (5 min), les
-  // appels simultanés partagent la même lecture. Lecture impossible : le champ manque, la santé répond quand même.
+  // Le compte vient de l'opération 'health' elle-même (schema.sql) : un count(*) avant le verrou global, hors quota,
+  // sans rien écrire. Seul l'état en sort, jamais le compteur ni le plafond.
+  // Base d'avant la migration : son 'health' ne donne pas le compte. On lit alors l'opération 'admin', plus lourde, au
+  // plus une fois par période (5 min) ; les appels simultanés partagent la même lecture. Cette voie part avec la
+  // migration. Lecture impossible : le champ manque, la santé répond quand même.
   let capacite={etat:null,jusqua:0,enCours:null};
   async function capaciteSessions(){
     if(Date.now()<capacite.jusqua)return capacite.etat;
@@ -113,9 +115,9 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
       };
       if(path==='/api/v2/mcp-gate'&&req.method==='GET')return invoke('mcp_gate');
       if(path==='/api/v2/health'&&req.method==='GET'){
-        const result=await rpc('health',digest(token),network,{});
+        const {sessions,plafond_sessions,...result}=await rpc('health',digest(token),network,{});
         if(result.error)return send(result.status||400,{error:result.error});
-        const etat=await capaciteSessions();
+        const etat=plafond_sessions!=null?etatCapacite(Number(sessions),plafondEnVigueur({plafond_sessions})):await capaciteSessions();
         return send(200,etat?{...result,capacite_sessions:etat}:result);
       }
       if(path==='/api/v2/stop-request'&&req.method==='POST'){

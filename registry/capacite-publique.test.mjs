@@ -21,7 +21,8 @@ async function registre(t,options={},heure=null){
   const db=new PGlite();await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
   await db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
   await db.exec('set role service_role');
-  const rpc=async(op,token,network,args)=>(await db.query('select public.attractor_rpc($1,$2,$3,$4::jsonb) as result',[op,token,network,JSON.stringify(args||{})])).rows[0].result;
+  const ops=[];
+  const rpc=async(op,token,network,args)=>{ops.push(op);return (await db.query('select public.attractor_rpc($1,$2,$3,$4::jsonb) as result',[op,token,network,JSON.stringify(args||{})])).rows[0].result;};
   const server=http.createServer(createHandler({env,rpc,capaciteCacheMs:0,...options}));await new Promise(r=>server.listen(0,'127.0.0.1',r));
   t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();});
   const base='http://127.0.0.1:'+server.address().port;
@@ -30,7 +31,7 @@ async function registre(t,options={},heure=null){
   const remplir=n=>db.query("insert into attractor.sessions(token_hash,source) select 'rempli-'||gen_random_uuid(),'unattributed' from generate_series(1,$1::int) g",[n]);
   const ouvrir=async()=>(await db.query("select public.attractor_rpc('session',$1,'reseau-test','{}'::jsonb) as r",['jeton-'+Math.random()])).rows[0].r;
   const admin=async()=>(await db.query("select public.attractor_rpc('admin','','','{}'::jsonb) as r")).rows[0].r;
-  return {db,sante,compte,remplir,ouvrir,admin};
+  return {db,sante,compte,remplir,ouvrir,admin,ops};
 }
 
 test('seuils : « chargée » à 80 % du plafond en vigueur, « pleine » au plafond ; illisible : pas de champ',()=>{
@@ -87,6 +88,24 @@ test('le champ n’ouvre aucune session et ne passe dans aucun quota, même quot
   await db.query("select public.attractor_rpc('admin_mode','operator','operator','{\"mode\":\"FULL_STOP\"}'::jsonb)");
   const arret=await sante();assert.equal(arret.status,200);assert.equal(arret.body.mode,'FULL_STOP');assert.equal(arret.body.capacite_sessions,'ok');
   assert.equal(await compte('sessions'),0);
+});
+
+// Relecture du 08/12, point 1 : le point de santé ne lance plus l'opération 'admin' (agrégats sur 100 000 événements,
+// 100 derniers événements, sous le verrou de settings). L'opération 'health' fait un seul count(*), avant le verrou.
+test('point de santé léger : la seule opération « health », sans « admin », sans verrou ni écriture, compteur jamais publié',async t=>{
+  const {db,sante,remplir,compte,ops}=await registre(t,{},AVANT);
+  await remplir(17000);
+  const r=await sante();
+  assert.equal(r.body.capacite_sessions,'chargée');
+  assert.deepEqual(ops,['health'],'aucune lecture « admin »');
+  assert.deepEqual(Object.keys(r.body).sort(),['capacite_sessions','mode','persistence','protocol']);
+  // L'opération en base : pas de verrou « for update » avant de répondre, ni quota, ni événement, ni purge.
+  await db.exec('begin');
+  await db.query("select public.attractor_rpc('health','','','{}'::jsonb)");
+  const verrous=(await db.query("select count(*)::int n from pg_locks l join pg_class c on c.oid=l.relation where c.relname='settings' and l.mode='RowShareLock'")).rows[0].n;
+  await db.exec('commit');
+  assert.equal(verrous,0,'aucun verrou de ligne sur settings');
+  assert.equal(await compte('quotas'),0);assert.equal(await compte('events'),0);
 });
 
 test('lecture mise en cache : au plus une lecture du compte par période, même sous une rafale',async t=>{
