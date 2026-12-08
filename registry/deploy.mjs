@@ -1,9 +1,11 @@
 // Allowlist-only deployment. Credentials stay in ignored .vercel/ files and Vercel encrypted env.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {randomBytes,createHash} from 'node:crypto';
+import {appelVercel} from './deploy-reseau.mjs';
 const config=JSON.parse(readFileSync('.vercel/demo-deployment.json','utf8'));
 const auth=JSON.parse(readFileSync(`${process.env.APPDATA}/com.vercel.cli/Data/auth.json`,'utf8'));
-async function vercel(path,method='GET',body){const r=await fetch('https://api.vercel.com'+path,{method,headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw Error(`${r.status} ${data.error?.message || 'Vercel request failed'}`);return data;}
+// Délai limite et trois essais pour chaque appel (registry/deploy-reseau.mjs, relecture du 08/12).
+async function vercel(path,method='GET',body){const r=await appelVercel('https://api.vercel.com'+path,{method,headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined},{delai:120000});const data=await r.json();if(!r.ok)throw Error(`${r.status} ${data.error?.message || 'Vercel request failed'}`);return data;}
 const command=process.argv[2];
 if(command==='configure'){
   const db=JSON.parse(readFileSync('.vercel/registry-database.json','utf8'));
@@ -26,12 +28,9 @@ if(command==='configure'){
   const files=[];
   for(const file of names){
     const bytes=readFileSync(`registry-dist/${file}`),sha=createHash('sha1').update(bytes).digest('hex');
-    for(let i=1;;i++){
-      const r=await fetch(`https://api.vercel.com/v2/files?teamId=${config.teamId}`,{method:'POST',headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/octet-stream','x-vercel-digest':sha},body:bytes});
-      if(r.ok)break;
-      if(i>=3)throw Error(`${r.status} envoi de ${file} refusé`);
-      await new Promise(done=>setTimeout(done,i*3000));
-    }
+    // Un envoi refusé, quel que soit le code, est réessayé comme avant ; en plus, erreur réseau et délai dépassé.
+    const r=await appelVercel(`https://api.vercel.com/v2/files?teamId=${config.teamId}`,{method:'POST',headers:{Authorization:`Bearer ${auth.token}`,'Content-Type':'application/octet-stream','x-vercel-digest':sha},body:bytes},{delai:120000,reessayer:()=>true});
+    if(!r.ok)throw Error(`${r.status} envoi de ${file} refusé`);
     files.push({file,sha,size:bytes.length});
   }
   const result=await vercel(`/v13/deployments?teamId=${config.teamId}`,'POST',{name:'attractor-observatory-demo',project:config.projectId,target:process.env.ATTRACTOR_DEPLOY_PRODUCTION==='yes'?'production':undefined,files,projectSettings:{framework:null,buildCommand:null,installCommand:null,outputDirectory:'public',nodeVersion:'24.x'},meta:{purpose:'ATTRACTOR '+readFileSync('VERSION','utf8').trim()}});
