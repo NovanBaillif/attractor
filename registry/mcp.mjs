@@ -141,8 +141,10 @@ export async function handleMcp(req,res,handler,env,audit=async()=>({recorded:fa
   // Jeton scellé trop vieux (ou venu du futur) : refusé comme une session expirée, même si une session vit encore en base.
   if(!modern&&deferredToken(env,sessionToken)?.expired)return error(404,-32000,'Session expired; initialize a new session');
   let response=await callTool();
-  // Premier appel d'outil d'une session différée : le registre ne connaît pas encore le jeton (401, rien n'est écrit
-  // avant ce contrôle). On inscrit la session sous ce jeton, puis on rejoue l'appel une fois.
+  // Premier appel d'outil d'une session différée : le registre ne connaît pas encore le jeton et répond 401. Cet essai
+  // n'inscrit ni session ni événement, mais il compte déjà dans les quotas (minute du jeton, réseau, jour du réseau,
+  // jour du site) et peut lancer la purge du jour : le premier appel est donc compté deux fois. On inscrit la session sous ce jeton, puis on rejoue
+  // l'appel une fois.
   const deferred=!modern&&response.status===401?deferredSource(env,sessionToken):null;
   if(deferred){
     const created=await dispatch('/api/v2/sessions',{source:deferred,campaign:'mcp',entrypoint:'docs'},'POST',sessionToken);
