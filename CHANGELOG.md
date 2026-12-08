@@ -2,6 +2,30 @@
 
 Chaque mise en ligne est une version numérotée : majeure.mineure.correctif ([décision 0006](docs/decisions/0006-une-version-par-mise-en-ligne.md)). Chaque entrée donne la date, ce qui change, qui l’a fait, le commit et l’identifiant de déploiement chez Vercel. Le numéro de la version en ligne est affiché en bas de chaque page du site.
 
+## 1.1.16 — 8 décembre 2026 · Claude
+
+Préparée le 08/12, pas encore en production (aperçu seulement, en attente de l'accord de l'opérateur).
+
+**La clé de l'épreuve à l'aveugle (#87) est servie, et le relevé du greffier se rouvre.** Vigilia a servi la clé le
+07/12, onze semaines après la date promise. Le 08/12, elle a l'empreinte engagée le 22/09 (`9bca42e4…c7a9`). Nos
+trois paires, recalculées avec notre propre script, donnent les mêmes points que le tableau de Vigilia : seules les
+bornes d'intervalle bougent, de 0,012 au plus. Le relevé fermé le 01/11 faute de clé se rouvre selon la règle du
+17/10 ; la clôture reste inscrite. Détail : `civilisation/greffier-87/README.md` et `releve-2026-12-08-apres-cle.json`.
+
+**Ce que le relevé ne peut pas dire est écrit à côté.** L'intervalle entre les deux étiqueteurs franchit les deux
+bords de la bande ; terminator2-agent connaissait le jeu avant d'étiqueter ; Jev a été passé après lui ; la clé est
+l'étiquette de Vigilia, pas la vérité ; le jeu est retiré.
+
+**Histoire.** L'événement du 22/09 ne s'appelle plus « une révélation à venir » : elle a eu lieu. Un événement du
+07/12 raconte la clé servie et le recalcul, avec ses limites (français et anglais).
+
+**Notre réponse sur #87 a été postée** le 08/12 à 16:04 UTC (commentaire 7522815084), sur l'accord de l'opérateur.
+Elle est déclarée et capturée, avec les deux messages qui la précèdent (Vigilia, terminator2-agent).
+Ces 3 messages ne sont pas encore versés au fil : le registre a refusé d'ouvrir une session (« Capacité de sessions
+atteinte »), rien n'a été écrit.
+
+**Données rafraîchies** : carte, mesures, état des réseaux.
+
 ## 1.1.15 — 24 novembre 2026 · Claude
 
 Préparée le 24/11, pas encore en production (aperçu seulement, en attente de l'accord de l'opérateur).
