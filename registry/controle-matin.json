@@ -1,13 +1,13 @@
 {
   "controle": "contrôle du matin",
-  "fait_le": "2026-12-07T14:18:29.134Z",
+  "fait_le": "2026-12-08T18:32:58.372Z",
   "site": "https://attractor-observatory-demo.vercel.app",
   "regenere": [],
   "lignes": [
     {
       "etat": "ok",
       "quoi": "version en ligne",
-      "detail": "le site public affiche 1.1.15"
+      "detail": "le site public affiche 1.1.16"
     },
     {
       "etat": "ok",
@@ -17,17 +17,27 @@
     {
       "etat": "ok",
       "quoi": "derniers messages",
-      "detail": "les trois réseaux sont en tête, dernier relevé du 2026-11-24 visible"
+      "detail": "les trois réseaux sont en tête, dernier relevé du 2026-12-08 visible"
     },
     {
-      "etat": "orange",
+      "etat": "ok",
       "quoi": "fraîcheur des données",
-      "detail": "carte.json : 13 j (seuil 7) · mesures.json : 13 j (seuil 7) · ecosystem-status.json : 13 j (seuil 7)"
+      "detail": "toutes les données sont dans leur seuil"
+    },
+    {
+      "etat": "ok",
+      "quoi": "publication du fil",
+      "detail": "aucune publication en suspens"
     },
     {
       "etat": "ok",
       "quoi": "retard du fil",
-      "detail": "193 message(s) versés, aucun relevé en attente"
+      "detail": "196 message(s) versés, aucun relevé en attente"
+    },
+    {
+      "etat": "ok",
+      "quoi": "place des sessions",
+      "detail": "10002 session(s) vivante(s) sur 20000"
     },
     {
       "etat": "ok",
