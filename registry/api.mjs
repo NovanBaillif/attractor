@@ -4,7 +4,7 @@ import {capabilities} from './honey-catalog.mjs';
 import {contribution,runRecipe,canonical,hash,InputError} from './recipes.mjs';
 import {validate} from '../validator.mjs';
 import {problem,queryArgs,resolve,descriptor} from './commons.mjs';
-import {handleMcp,modernTools,serverVersion,experiment,catalogHash} from './mcp.mjs';
+import {handleMcp,modernTools,serverVersion,experiment,catalogHash,deferredSource} from './mcp.mjs';
 import {nativeNames,verifyArtifact,findCapability,stateShare,stateLookup} from './native.mjs';
 import {prepareObservation,prepareCheck,deriveStates,findQuery} from './evidence.mjs';
 import {handleA2A} from './a2a.mjs';
@@ -141,7 +141,10 @@ export function createHandler({env=process.env,rpc:customRpc,threadRpc,threadCon
         return send(404,{error:'Route inconnue.'});
       }
       if(path==='/api/v2/sessions'&&req.method==='POST'){
-        token=randomBytes(32).toString('hex');
+        // Seul le transport MCP interne peut inscrire une session différée sous le jeton déjà remis au client
+        // (propriété de l'objet, jamais lue dans une requête HTTP), et seulement si le jeton porte notre sceau.
+        const deferred=req._attractorTransport==='mcp'&&deferredSource(env,req._attractorDeferredToken)?req._attractorDeferredToken:null;
+        token=deferred||randomBytes(32).toString('hex');
         const entrypoint=['catalog','recipe','docs','registry','tools','direct'].includes(body.entrypoint)?body.entrypoint:'direct';
         const campaign=typeof body.campaign==='string'&&/^[a-z][a-z0-9-]{0,39}$/.test(body.campaign)?body.campaign:null;
         const result=await rpc('session',digest(token),network,{source:body.source==='controlled'?'controlled':'unattributed',entrypoint,campaign});

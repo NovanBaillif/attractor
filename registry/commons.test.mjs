@@ -47,7 +47,10 @@ test('official MCP client + real PostgreSQL: resolve, contribute, cross-session 
   const invalid=await a.callTool({name:'contribute_solution',arguments:{problem:{title:'False schema',output_schema:{type:'object',properties:{amount:{type:'string'}}}},solution:seeds[1]}});assert.equal(invalid.isError,true);
   const traces=(await db.query("select e.session_id,e.detail,s.source from attractor.events e left join attractor.sessions s on s.id=e.session_id where e.action='MCP_REQUEST' order by e.id")).rows;
   const initialization=traces.filter(x=>x.detail.jsonrpc_method==='initialize');assert.equal(initialization.length,2);
-  assert.ok(initialization.every(x=>x.session_id&&x.source==='controlled'));
+  // Session différée (08/12) : l'initialize n'inscrit rien en base ; la session naît au premier appel d'outil,
+  // sous le même jeton, et garde la source déclarée à l'initialize.
+  assert.ok(initialization.every(x=>x.session_id===null));
+  for(const init of initialization){const calls=traces.filter(x=>x.detail.mcp_session_id===init.detail.mcp_session_id&&x.detail.jsonrpc_method==='tools/call');assert.ok(calls.length);assert.ok(calls.every(x=>x.session_id&&x.source==='controlled'));assert.equal(new Set(calls.map(x=>x.session_id)).size,1);}
   assert.notEqual(initialization[0].detail.mcp_session_id,initialization[1].detail.mcp_session_id);
   assert.ok(traces.some(x=>x.detail.jsonrpc_method==='notifications/initialized'&&x.detail.http_status===202));
   assert.ok(traces.some(x=>x.detail.jsonrpc_method==='tools/list'&&x.detail.result_status==='success'));
@@ -56,7 +59,7 @@ test('official MCP client + real PostgreSQL: resolve, contribute, cross-session 
   assert.ok(traces.every(x=>!JSON.stringify(x.detail).includes('12,50')));
   assert.equal(new Set(traces.map(x=>x.detail.request_id)).size,traces.length);
   assert.ok(traces.filter(x=>x.detail.jsonrpc_method==='tools/call').every(x=>/^[a-f0-9]{64}$/.test(x.detail.arguments_hash)));
-  for(const init of initialization)assert.ok(traces.filter(x=>x.session_id===init.session_id).every(x=>x.detail.mcp_session_id===init.detail.mcp_session_id));
+  for(const init of initialization){const sid=traces.find(x=>x.detail.mcp_session_id===init.detail.mcp_session_id&&x.session_id)?.session_id;assert.ok(traces.filter(x=>x.session_id===sid).every(x=>x.detail.mcp_session_id===init.detail.mcp_session_id));}
   const honeyClient=await connect();
   for(const tool of honeyCatalog){const result=await call(honeyClient,tool.name,tool.example);assert.equal(result.ok,true);}
   const badHoney=await honeyClient.callTool({name:'map_fields',arguments:{value:{a:1},mapping:{'__proto__.probe':'a'}}});assert.equal(badHoney.isError,true);

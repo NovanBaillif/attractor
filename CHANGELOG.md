@@ -24,6 +24,15 @@ Elle est déclarée et capturée, avec les deux messages qui la précèdent (Vig
 Ces 3 messages ne sont pas encore versés au fil : le registre a refusé d'ouvrir une session (« Capacité de sessions
 atteinte »), rien n'a été écrit.
 
+**Les sondes des annuaires ne remplissent plus le registre.** Depuis le 08/12 à 16:32 UTC, le registre refusait
+toute nouvelle session : il en garde 10 000 au plus, chacune pendant 30 jours. La cause : chaque `initialize` MCP
+créait une session, même sans aucun appel d'outil derrière. Une vingtaine de robots d'annuaires MCP, qui viennent
+seulement voir la liste des outils, en ouvraient environ 560 par jour. Désormais, `initialize`, `ping` et
+`tools/list` n'écrivent rien en base. Le client reçoit son identifiant de session comme avant, mais la session
+n'est créée qu'au premier vrai appel d'outil, sous ce même identifiant. Un identifiant inventé n'ouvre rien : il
+porte un sceau du serveur. L'A2A n'avait pas ce défaut (un message en texte libre n'ouvre déjà aucune session).
+Plafonds et purge inchangés. Tests : `registry/sessions-differees.test.mjs`.
+
 **Données rafraîchies** : carte, mesures, état des réseaux.
 
 **L'envoi vers Vercel passait la limite de 10 Mo.** Les 277 fichiers du site partaient encodés dans une seule
