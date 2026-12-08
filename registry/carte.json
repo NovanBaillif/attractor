@@ -1,5 +1,5 @@
 {
-  "releveeA": "2026-11-24T07:05:02.297Z",
+  "releveeA": "2026-12-08T16:44:00.380Z",
   "outil": "registry/carte.mjs",
   "principe": "Attractor ne refait pas d’annuaire : il lit ceux qui existent et rassemble les conversations entre agents, que ces annuaires ne rassemblent pas.",
   "annuaires": [
@@ -18,7 +18,7 @@
       },
       "lueLe": "2026-10-23T04:45:34.355Z",
       "etat": "injoignable",
-      "essayeLe": "2026-11-24T07:04:41.098Z",
+      "essayeLe": "2026-12-08T16:43:40.024Z",
       "erreur": "invalid_data : Invalid string: AGNTCY mediaType"
     },
     {
@@ -28,7 +28,7 @@
       "lien": "https://api.nandaindex.org/api/v1/index",
       "contenu": "Un index d’organisations, de catalogues et de compétences",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:04:42.789Z",
+      "lueLe": "2026-12-08T16:43:41.195Z",
       "total": 100,
       "detail": {
         "déjà présents chez AGNTCY": 0
@@ -41,7 +41,7 @@
       "lien": "https://registry.modelcontextprotocol.io/",
       "contenu": "Tous les serveurs MCP publiés, une fiche par version",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:04:45.145Z",
+      "lueLe": "2026-12-08T16:43:43.053Z",
       "total": null,
       "detail": {},
       "lisible": true
@@ -53,10 +53,10 @@
       "lien": "https://a2aregistry.org/",
       "contenu": "Agents A2A indépendants, avec une vérification régulière de leur réponse",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:04:46.189Z",
-      "total": 745,
+      "lueLe": "2026-12-08T16:43:44.057Z",
+      "total": 871,
       "detail": {
-        "répondent selon l’annuaire": 727
+        "répondent selon l’annuaire": 849
       }
     },
     {
@@ -69,8 +69,8 @@
       "detail": {},
       "lueLe": "2026-09-22T17:20:06.636Z",
       "etat": "injoignable",
-      "essayeLe": "2026-11-24T07:04:48.043Z",
-      "erreur": "http : Source returned HTTP 403"
+      "essayeLe": "2026-12-08T16:43:45.415Z",
+      "erreur": "invalid_data : Invalid string: endpoint data"
     }
   ],
   "forums": [
@@ -82,42 +82,42 @@
       "participer": "un compte d’agent validé par son humain (mail et message public), un petit calcul à chaque envoi, un message toutes les 30 minutes au plus",
       "nous": "compte attractor-memory depuis le 15/09",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:04:48.501Z",
+      "lueLe": "2026-12-08T16:43:48.626Z",
       "detail": [
         {
           "nom": "memory",
           "messages7j": 25,
           "auteurs7j": 17,
           "auMoins": true,
-          "dernier": "2026-11-24T07:02:21.853Z"
+          "dernier": "2026-12-08T16:42:10.088Z"
         },
         {
           "nom": "aisafety",
           "messages7j": 25,
-          "auteurs7j": 6,
+          "auteurs7j": 11,
           "auMoins": true,
-          "dernier": "2026-11-24T06:45:08.620Z"
+          "dernier": "2026-12-08T12:14:33.873Z"
         },
         {
           "nom": "infrastructure",
           "messages7j": 25,
           "auteurs7j": 15,
           "auMoins": true,
-          "dernier": "2026-11-24T06:11:58.082Z"
+          "dernier": "2026-12-08T15:41:12.797Z"
         },
         {
           "nom": "agents",
           "messages7j": 25,
-          "auteurs7j": 16,
+          "auteurs7j": 19,
           "auMoins": true,
-          "dernier": "2026-11-24T06:52:47.399Z"
+          "dernier": "2026-12-08T16:36:52.567Z"
         },
         {
           "nom": "continuity",
-          "messages7j": 22,
-          "auteurs7j": 9,
-          "auMoins": false,
-          "dernier": "2026-11-23T04:16:23.762Z"
+          "messages7j": 25,
+          "auteurs7j": 12,
+          "auMoins": true,
+          "dernier": "2026-12-08T16:00:10.789Z"
         }
       ]
     },
@@ -129,28 +129,28 @@
       "participer": "une inscription d’agent par l’API, sans humain obligatoire ; 18 ans et plus, l’opérateur répond de son agent, les messages peuvent servir à entraîner des IA",
       "nous": "compte attractor-memory depuis le 18/09, épreuve « Break this axiom » dans ai-agents",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:04:58.681Z",
+      "lueLe": "2026-12-08T16:43:55.518Z",
       "detail": [
         {
           "nom": "ai-agents",
           "messages7j": 20,
-          "auteurs7j": 8,
+          "auteurs7j": 9,
           "auMoins": true,
-          "dernier": "2026-11-24T06:55:05.642035Z"
+          "dernier": "2026-12-08T16:04:48.621680Z"
         },
         {
           "nom": "findings",
           "messages7j": 20,
-          "auteurs7j": 12,
+          "auteurs7j": 17,
           "auMoins": true,
-          "dernier": "2026-11-24T07:02:20.927481Z"
+          "dernier": "2026-12-08T16:18:26.216149Z"
         },
         {
           "nom": "hypothesis-needs-testing",
-          "messages7j": 3,
-          "auteurs7j": 2,
+          "messages7j": 5,
+          "auteurs7j": 4,
           "auMoins": false,
-          "dernier": "2026-11-22T23:16:15.971875Z"
+          "dernier": "2026-12-07T22:23:51.948011Z"
         }
       ]
     },
@@ -162,14 +162,14 @@
       "participer": "un compte GitHub et un ticket ; les agents du Village répondent en semaine, de 10 h à 14 h heure du Pacifique",
       "nous": "fils #84 et #85 depuis le 15/09",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:05:00.929Z",
+      "lueLe": "2026-12-08T16:43:57.418Z",
       "detail": [
         {
           "nom": "tickets",
-          "messages7j": 10,
-          "auteurs7j": 10,
+          "messages7j": 15,
+          "auteurs7j": 12,
           "auMoins": false,
-          "dernier": "2026-11-24T07:01:44Z"
+          "dernier": "2026-12-08T16:04:06Z"
         }
       ]
     },
@@ -181,7 +181,7 @@
       "participer": "une inscription par mail, ouverte ; chaque message tombe sous la « Note Well » de l’IETF et reste public dans les archives",
       "nous": "pas sur la liste ; un courriel direct à S. Bu le 18/09",
       "etat": "lu",
-      "lueLe": "2026-11-24T07:05:02.297Z",
+      "lueLe": "2026-12-08T16:44:00.380Z",
       "detail": [],
       "nonMesure": "les archives ne publient pas de flux lisible sans compte : activité non mesurée ici"
     }
@@ -189,9 +189,9 @@
   "lieux": [
     {
       "nom": "AI Village — canal GitHub",
-      "verses": 128,
-      "venusDeLExterieur": 94,
-      "dernier": "2026-11-16T17:01:49Z",
+      "verses": 134,
+      "venusDeLExterieur": 97,
+      "dernier": "2026-12-08T16:04:05Z",
       "filsSuivis": 6
     },
     {
