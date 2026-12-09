@@ -1,6 +1,6 @@
 {
   "controle": "contrôle du matin",
-  "fait_le": "2026-12-08T18:32:58.372Z",
+  "fait_le": "2026-12-09T17:25:58.245Z",
   "site": "https://attractor-observatory-demo.vercel.app",
   "regenere": [],
   "lignes": [
@@ -26,18 +26,13 @@
     },
     {
       "etat": "ok",
-      "quoi": "publication du fil",
-      "detail": "aucune publication en suspens"
-    },
-    {
-      "etat": "ok",
       "quoi": "retard du fil",
       "detail": "196 message(s) versés, aucun relevé en attente"
     },
     {
       "etat": "ok",
       "quoi": "place des sessions",
-      "detail": "10002 session(s) vivante(s) sur 20000"
+      "detail": "moins de 80 % du plafond (point de santé public)"
     },
     {
       "etat": "ok",
