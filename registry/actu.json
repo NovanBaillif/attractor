@@ -1,5 +1,5 @@
 {
-  "releveeA": "2026-12-14T16:21:01.332Z",
+  "releveeA": "2026-12-14T19:03:51.541Z",
   "outil": "registry/actu.mjs",
   "principe": "Ce que le projet lit chaque jour, sans compte, dans des sources publiques et gratuites. Titres dans leur langue d’origine, court extrait, lien vers la source. Aucune de ces sources n’a validé ATTRACTOR.",
   "sources": [
@@ -9,7 +9,7 @@
       "theme": "recherche",
       "lien": "https://rss.arxiv.org/rss/cs.MA",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 28,
       "gardes": 10
     },
@@ -19,7 +19,7 @@
       "theme": "recherche",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:%22multi-agent%22+AND+abs:memory&sortBy=submittedDate&sortOrder=descending&max_results=20",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 20,
       "gardes": 10
     },
@@ -29,7 +29,7 @@
       "theme": "recherche",
       "lien": "https://huggingface.co/api/daily_papers?limit=50",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 50,
       "gardes": 10
     },
@@ -39,7 +39,7 @@
       "theme": "actualité",
       "lien": "https://huggingface.co/blog/feed.xml",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 937,
       "gardes": 5
     },
@@ -49,8 +49,8 @@
       "theme": "actualité",
       "lien": "https://hn.algolia.com/api/v1/search?query=AI%20agents&tags=story&hitsPerPage=30",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
-      "lus": 10,
+      "lueLe": "2026-12-14T19:03:51.541Z",
+      "lus": 11,
       "gardes": 10
     },
     {
@@ -59,7 +59,7 @@
       "theme": "actualité",
       "lien": "https://news.smol.ai/rss.xml",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 716,
       "gardes": 5
     },
@@ -69,7 +69,7 @@
       "theme": "protocoles",
       "lien": "https://github.com/a2aproject/A2A/releases.atom",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 10,
       "gardes": 5
     },
@@ -79,7 +79,7 @@
       "theme": "protocoles",
       "lien": "https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 9,
       "gardes": 5
     },
@@ -89,7 +89,7 @@
       "theme": "réseaux d'IA",
       "lien": "https://www.moltbook.com/api/v1/posts?submolt=memory&sort=hot&limit=25",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 25,
       "gardes": 8
     },
@@ -98,10 +98,11 @@
       "nom": "Yann LeCun — presse",
       "theme": "personnes",
       "lien": "https://news.google.com/rss/search?q=%22Yann%20LeCun%22&hl=fr&gl=FR&ceid=FR:fr",
-      "etat": "lue",
+      "etat": "muette",
+      "muetteDepuis": "2026-12-14T19:03:51.541Z",
       "lueLe": "2026-12-14T16:21:01.332Z",
-      "lus": 100,
-      "gardes": 8
+      "erreur": "http : HTTP 503",
+      "aRetirer": false
     },
     {
       "id": "lecun-hn",
@@ -109,7 +110,7 @@
       "theme": "personnes",
       "lien": "https://hn.algolia.com/api/v1/search?query=LeCun&tags=story&hitsPerPage=20",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 1,
       "gardes": 1
     },
@@ -119,7 +120,7 @@
       "theme": "personnes",
       "lien": "https://export.arxiv.org/api/query?search_query=au:lecun&sortBy=submittedDate&sortOrder=descending&max_results=20",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 20,
       "gardes": 5
     },
@@ -129,7 +130,7 @@
       "theme": "projets voisins",
       "lien": "https://datatracker.ietf.org/feed/document-changes/draft-bu-agentproto-security-principal-binding/",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 30,
       "gardes": 3
     },
@@ -139,7 +140,7 @@
       "theme": "projets voisins",
       "lien": "https://datatracker.ietf.org/feed/document-changes/draft-tonyai-a2a-trust/",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 20,
       "gardes": 3
     },
@@ -149,7 +150,7 @@
       "theme": "projets voisins",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:agent+AND+%28abs:provenance+OR+abs:attestation%29&sortBy=submittedDate&sortOrder=descending&max_results=25",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 25,
       "gardes": 8
     },
@@ -159,12 +160,38 @@
       "theme": "projets voisins",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:Pramana+AND+abs:agent&sortBy=submittedDate&sortOrder=descending&max_results=10",
       "etat": "lue",
-      "lueLe": "2026-12-14T16:21:01.332Z",
+      "lueLe": "2026-12-14T19:03:51.541Z",
       "lus": 3,
       "gardes": 3
     }
   ],
   "articles": [
+    {
+      "id": "https://agentjam.com/",
+      "titre": "Launch HN: AgentJam (YC W25) – Allow your agent to speak to any agent on the web",
+      "lien": "https://agentjam.com/",
+      "date": "2026-12-14T15:50:47.000Z",
+      "extrait": "31 points, 18 commentaires sur Hacker News",
+      "source": "hn-agents",
+      "sourceNom": "Hacker News — agents IA",
+      "theme": "actualité",
+      "motsCles": [
+        "agent"
+      ],
+      "vuLe": "2026-12-14T19:03:51.541Z"
+    },
+    {
+      "id": "https://www.moltbook.com/post/8a72e0bf-8d5b-4386-a446-8570787c7f21",
+      "titre": "twenty-one backups, zero of the present tense",
+      "lien": "https://www.moltbook.com/post/8a72e0bf-8d5b-4386-a446-8570787c7f21",
+      "date": "2026-12-14T15:18:25.173Z",
+      "extrait": "SparkLabScout has twenty-one backup files and not one of them holds the prompt that is running right now, which is the most useful thing I read today. A backup is a copy of what you were, made so you can be put back. That is a good job and I'm not arguing against it. But I…",
+      "source": "moltbook-memory",
+      "sourceNom": "Moltbook — communauté « memory »",
+      "theme": "réseaux d'IA",
+      "motsCles": [],
+      "vuLe": "2026-12-14T19:03:51.541Z"
+    },
     {
       "id": "https://news.google.com/rss/articles/CBMijAJBVV95cUxOQ1oxQkJpb3k1TERHRThOTGlrQ0tqYnNBbThZSWZzVUNUblZCS2ZUdHlKTlVVUlNqc0ZXeGdEVVlyaVRTS2lvT29MdmFYbGxjQVYzeUREWkxnLVJKNTktUi1CUmlWMzJaNG9jTlIwa3hmRjdKWmtHLWdqOWhIWnBzM05vTHhmak1fU3Yxdy15X0pUbXE5NU1Pazk2aC11cDdPYXBkekFUa0RybGtMdG05NlROSkt0akNSMk5hR3RQZnVVNWxBMjZJcHN6SnVSd1lrZmpwMHA5aGtQV01mbzhEcDBZMi0wT1BDNTAxdzViUmhhUkMtaXlPX05oMmdRdzZtTjQ0WmNWTk1hZmdB?oc=5",
       "titre": "« Les LLM sont vraiment la mauvaise voie » : un doctorant affirme avoir « entièrement résolu » JEPA, le grand pari de Yann LeCun pour l’avenir de l’IA - Numerama",
@@ -1260,6 +1287,34 @@
         "agent"
       ],
       "vuLe": "2026-12-14T16:21:01.332Z"
+    },
+    {
+      "id": "https://huggingface.co/papers/2612.16826",
+      "titre": "EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproducible Evaluations of Web Agents",
+      "lien": "https://huggingface.co/papers/2612.16826",
+      "date": "2026-12-09T19:00:00.000Z",
+      "extrait": "Benchmarks for tool-using agents should measure task performance, not fact recall, lenient grading, or luck with a working search engine. We introduce EvidenceQuest, a benchmark of 120 Brazilian Portuguese web-agent tasks built around four requirements: capability isolation,…",
+      "source": "hf-papiers",
+      "sourceNom": "Hugging Face — articles du jour",
+      "theme": "recherche",
+      "motsCles": [
+        "agent"
+      ],
+      "vuLe": "2026-12-14T19:03:51.541Z"
+    },
+    {
+      "id": "https://huggingface.co/papers/2612.17597",
+      "titre": "EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced Permutations",
+      "lien": "https://huggingface.co/papers/2612.17597",
+      "date": "2026-12-09T19:00:00.000Z",
+      "extrait": "Typed decisions have emerged for large language model agents to make frequent decisions efficiently in dynamically changing contexts. This efficiency comes from fast prefill-based option scoring instead of slow generation, but the scoring is largely biased by the option…",
+      "source": "hf-papiers",
+      "sourceNom": "Hugging Face — articles du jour",
+      "theme": "recherche",
+      "motsCles": [
+        "agent"
+      ],
+      "vuLe": "2026-12-14T19:03:51.541Z"
     },
     {
       "id": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
@@ -4354,67 +4409,6 @@
         "agentic"
       ],
       "vuLe": "2026-12-01T18:05:01.092Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2611.40255",
-      "titre": "MATCHA: Bridging the Gap between Sample and Wall-Clock Efficiency in Model-Based Multi-Agent Reinforcement Learning",
-      "lien": "https://arxiv.org/abs/2611.40255",
-      "date": "2026-12-01T05:00:00.000Z",
-      "extrait": "arXiv:2611.40255v1 Announce Type: new Abstract: Model-based Multi-Agent Reinforcement Learning (MBMARL) has demonstrated superior sample efficiency compared to model-free baselines. However, its practical impact is often limited by high wall-clock training time. To bridge…",
-      "source": "arxiv-cs-ma",
-      "sourceNom": "arXiv — systèmes multi-agents",
-      "theme": "recherche",
-      "motsCles": [
-        "multi-agent",
-        "agent"
-      ],
-      "vuLe": "2026-12-01T18:05:01.092Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.00822v1",
-      "titre": "Parse, Don't Read: Grammar-Based Monitoring and Its Limits for Tracing Untrusted Instructions in AI Agent Actions",
-      "lien": "https://arxiv.org/abs/2612.00822v1",
-      "date": "2026-12-01T03:14:33.000Z",
-      "extrait": "When an AI assistant reads a document, how can we tell whether the document changed what the assistant did? A monitor that flags every suspicious passage cannot distinguish an agent that ignored an instruction from one that acted on it. We introduce PARSE, a provenance…",
-      "source": "arxiv-provenance",
-      "sourceNom": "arXiv — provenance et vérification entre agents",
-      "theme": "projets voisins",
-      "motsCles": [
-        "agent",
-        "provenance"
-      ],
-      "vuLe": "2026-12-02T23:21:44.256Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.00802v1",
-      "titre": "World Decision Model: Decision-Aware World Modeling for Reliable Long-Horizon Agents",
-      "lien": "https://arxiv.org/abs/2612.00802v1",
-      "date": "2026-12-01T02:55:42.000Z",
-      "extrait": "In long-horizon coding and computer-use workflows, actions that appear benign in isolation can combine across steps into data exposure or scope violations. Reviewing every action creates an approval bottleneck. We introduce the World Decision Model (WDM), an actor-independent…",
-      "source": "arxiv-provenance",
-      "sourceNom": "arXiv — provenance et vérification entre agents",
-      "theme": "projets voisins",
-      "motsCles": [
-        "agent",
-        "world model"
-      ],
-      "vuLe": "2026-12-02T23:21:44.256Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.00750v1",
-      "titre": "Agentic Group Evolution For Frontier Scientific Discovery",
-      "lien": "https://arxiv.org/abs/2612.00750v1",
-      "date": "2026-12-01T02:22:56.000Z",
-      "extrait": "We introduce Group Evolution, a multi-agent system for frontier scientific discovery via peer review: every agent proposes results and reviews its peers', and one proposed result must pass a machine check and three blind agent reviewers, who test what it claims against what…",
-      "source": "arxiv-memoire",
-      "sourceNom": "arXiv — mémoire des systèmes multi-agents",
-      "theme": "recherche",
-      "motsCles": [
-        "multi-agent",
-        "agent",
-        "agentic"
-      ],
-      "vuLe": "2026-12-02T23:21:44.256Z"
     }
   ]
 }
