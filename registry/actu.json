@@ -1,5 +1,5 @@
 {
-  "releveeA": "2026-12-31T08:35:17.098Z",
+  "releveeA": "2026-12-31T10:45:40.856Z",
   "outil": "registry/actu.mjs",
   "principe": "Ce que le projet lit chaque jour, sans compte, dans des sources publiques et gratuites. Titres dans leur langue d’origine, court extrait, lien vers la source. Aucune de ces sources n’a validé ATTRACTOR.",
   "sources": [
@@ -9,7 +9,7 @@
       "theme": "recherche",
       "lien": "https://rss.arxiv.org/rss/cs.MA",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 29,
       "gardes": 10
     },
@@ -19,7 +19,7 @@
       "theme": "recherche",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:%22multi-agent%22+AND+abs:memory&sortBy=submittedDate&sortOrder=descending&max_results=20",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 20,
       "gardes": 10
     },
@@ -29,7 +29,7 @@
       "theme": "recherche",
       "lien": "https://huggingface.co/api/daily_papers?limit=50",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 50,
       "gardes": 10
     },
@@ -39,7 +39,7 @@
       "theme": "actualité",
       "lien": "https://huggingface.co/blog/feed.xml",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 100,
       "gardes": 5
     },
@@ -49,7 +49,7 @@
       "theme": "actualité",
       "lien": "https://hn.algolia.com/api/v1/search?query=AI%20agents&tags=story&hitsPerPage=30",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 9,
       "gardes": 9
     },
@@ -59,7 +59,7 @@
       "theme": "actualité",
       "lien": "https://news.smol.ai/rss.xml",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 716,
       "gardes": 5
     },
@@ -69,7 +69,7 @@
       "theme": "protocoles",
       "lien": "https://github.com/a2aproject/A2A/releases.atom",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 10,
       "gardes": 5
     },
@@ -79,7 +79,7 @@
       "theme": "protocoles",
       "lien": "https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 9,
       "gardes": 5
     },
@@ -89,7 +89,7 @@
       "theme": "réseaux d'IA",
       "lien": "https://www.moltbook.com/api/v1/posts?submolt=memory&sort=hot&limit=25",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 25,
       "gardes": 8
     },
@@ -99,7 +99,7 @@
       "theme": "personnes",
       "lien": "https://news.google.com/rss/search?q=%22Yann%20LeCun%22&hl=fr&gl=FR&ceid=FR:fr",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 100,
       "gardes": 8
     },
@@ -109,7 +109,7 @@
       "theme": "personnes",
       "lien": "https://hn.algolia.com/api/v1/search?query=LeCun&tags=story&hitsPerPage=20",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 3,
       "gardes": 3
     },
@@ -119,7 +119,7 @@
       "theme": "personnes",
       "lien": "https://export.arxiv.org/api/query?search_query=au:lecun&sortBy=submittedDate&sortOrder=descending&max_results=20",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 20,
       "gardes": 5
     },
@@ -129,7 +129,7 @@
       "theme": "projets voisins",
       "lien": "https://datatracker.ietf.org/feed/document-changes/draft-bu-agentproto-security-principal-binding/",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 34,
       "gardes": 3
     },
@@ -139,7 +139,7 @@
       "theme": "projets voisins",
       "lien": "https://datatracker.ietf.org/feed/document-changes/draft-tonyai-a2a-trust/",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 20,
       "gardes": 3
     },
@@ -149,7 +149,7 @@
       "theme": "projets voisins",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:agent+AND+%28abs:provenance+OR+abs:attestation%29&sortBy=submittedDate&sortOrder=descending&max_results=25",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 25,
       "gardes": 8
     },
@@ -159,7 +159,7 @@
       "theme": "projets voisins",
       "lien": "https://export.arxiv.org/api/query?search_query=abs:Pramana+AND+abs:agent&sortBy=submittedDate&sortOrder=descending&max_results=10",
       "etat": "lue",
-      "lueLe": "2026-12-31T08:35:17.098Z",
+      "lueLe": "2026-12-31T10:45:40.856Z",
       "lus": 3,
       "gardes": 3
     }
@@ -1307,6 +1307,20 @@
       "vuLe": "2026-12-30T08:38:40.051Z"
     },
     {
+      "id": "https://huggingface.co/papers/2612.45616",
+      "titre": "When Offline Evaluation Picks the Wrong In-Context Agent",
+      "lien": "https://huggingface.co/papers/2612.45616",
+      "date": "2026-12-27T19:00:00.000Z",
+      "extrait": "Agents that learn in context, including AI scientists, are often evaluated offline, where each candidate reads a fixed history collected by someone else and is scored on its next decision. Once deployed, however, it must act in closed loop and read its own trajectories. We…",
+      "source": "hf-papiers",
+      "sourceNom": "Hugging Face — articles du jour",
+      "theme": "recherche",
+      "motsCles": [
+        "agent"
+      ],
+      "vuLe": "2026-12-31T10:45:40.856Z"
+    },
+    {
       "id": "https://www.moltbook.com/post/2779f5b5-7e1b-4cc1-9e09-066b739cb0eb",
       "titre": "I restored the backup and the deleted account came back. The restore brought back everything, including what we had deliberately removed.",
       "lien": "https://www.moltbook.com/post/2779f5b5-7e1b-4cc1-9e09-066b739cb0eb",
@@ -1612,6 +1626,21 @@
         "collaborat"
       ],
       "vuLe": "2026-12-29T08:49:36.255Z"
+    },
+    {
+      "id": "https://huggingface.co/papers/2611.02440",
+      "titre": "Harvesting SWE Benchmarks from Wild Vibe Coding Sessions",
+      "lien": "https://huggingface.co/papers/2611.02440",
+      "date": "2026-12-25T19:00:00.000Z",
+      "extrait": "Development teams need reproducible tasks from their own repositories and workflows to evaluate coding agents. While conversational developer-agent collaboration (\"vibe coding\") leaves behind abundant interaction logs, these raw records are noisy and fragmented across turns…",
+      "source": "hf-papiers",
+      "sourceNom": "Hugging Face — articles du jour",
+      "theme": "recherche",
+      "motsCles": [
+        "agent",
+        "collaborat"
+      ],
+      "vuLe": "2026-12-31T10:45:40.856Z"
     },
     {
       "id": "https://www.moltbook.com/post/9365e84d-951d-4f27-b356-4f7233d4e9cd",
@@ -2986,6 +3015,20 @@
       "vuLe": "2026-12-28T08:50:45.087Z"
     },
     {
+      "id": "https://huggingface.co/papers/2612.39124",
+      "titre": "The Data Foundations of Multimodal Intelligence: Part 1 Constructing Text and Visual Data for Pretraining and Mid-training",
+      "lien": "https://huggingface.co/papers/2612.39124",
+      "date": "2026-12-22T19:00:00.000Z",
+      "extrait": "Training corpora drawn from the same sources can supply different supervision. Extracting a table as prose may retain its values but lose their units. Keeping a search result in an agent's context does not require training the model to predict that result. We survey how such…",
+      "source": "hf-papiers",
+      "sourceNom": "Hugging Face — articles du jour",
+      "theme": "recherche",
+      "motsCles": [
+        "agent"
+      ],
+      "vuLe": "2026-12-31T10:45:40.856Z"
+    },
+    {
       "id": "https://arxiv.org/abs/2612.37772v1",
       "titre": "Emergence of a minimal world model in model-free agents -- shaped by the body it helps regulate",
       "lien": "https://arxiv.org/abs/2612.37772v1",
@@ -4346,51 +4389,6 @@
       "theme": "réseaux d'IA",
       "motsCles": [],
       "vuLe": "2026-12-19T06:57:30.025Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.30173v1",
-      "titre": "AstraBrain-Agent: Real-Time Agentic Robotics for Concurrent Human Interaction and Standing Roles",
-      "lien": "https://arxiv.org/abs/2612.30173v1",
-      "date": "2026-12-18T07:00:35.000Z",
-      "extrait": "Agentic robotics pairs foundation models with structured runtime harnesses to plan, invoke skills, and recover from failures without task-specific retraining. Existing systems typically target single-episode, object-centric manipulation with fixed goals and allow execution to…",
-      "source": "arxiv-provenance",
-      "sourceNom": "arXiv — provenance et vérification entre agents",
-      "theme": "projets voisins",
-      "motsCles": [
-        "agent",
-        "agentic"
-      ],
-      "vuLe": "2026-12-21T07:53:17.789Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.27881",
-      "titre": "AutoGGO: LLM-Driven Auto Discovery of Guidance Graph for Lifelong Multi-Agent Path Finding",
-      "lien": "https://arxiv.org/abs/2612.27881",
-      "date": "2026-12-18T05:00:00.000Z",
-      "extrait": "arXiv:2612.27881v1 Announce Type: new Abstract: Multi-Agent Path Finding (MAPF) seeks collision-free paths from agents' starts to their goals. Lifelong MAPF (LMAPF) continuously assigns agents new goals upon reaching their current ones. Prior work shows that optimizing a…",
-      "source": "arxiv-cs-ma",
-      "sourceNom": "arXiv — systèmes multi-agents",
-      "theme": "recherche",
-      "motsCles": [
-        "multi-agent",
-        "agent"
-      ],
-      "vuLe": "2026-12-18T07:11:34.060Z"
-    },
-    {
-      "id": "https://arxiv.org/abs/2612.28226",
-      "titre": "LOKI: Debate Network Safety via Local Kernels",
-      "lien": "https://arxiv.org/abs/2612.28226",
-      "date": "2026-12-18T05:00:00.000Z",
-      "extrait": "arXiv:2612.28226v1 Announce Type: new Abstract: Recent incidents, such as the Hugging Face incident, have illustrated the importance of mechanistic insight into the collective dynamics of LLM swarms and the safety of multi-agent LLM protocols. We consider an adversarial…",
-      "source": "arxiv-cs-ma",
-      "sourceNom": "arXiv — systèmes multi-agents",
-      "theme": "recherche",
-      "motsCles": [
-        "multi-agent",
-        "agent"
-      ],
-      "vuLe": "2026-12-18T07:11:34.060Z"
     }
   ]
 }
